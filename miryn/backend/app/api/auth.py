@@ -12,6 +12,7 @@ from app.core.database import get_db, has_sql, get_sql_session
 from app.core.security import get_password_hash, verify_password, create_access_token, create_refresh_token, get_current_user_id, get_user_id_from_refresh_token
 from app.core.cache import redis_client
 from app.core.audit import log_event
+from app.core.authtiming import Timer
 from app.config import settings
 from app.services.email_service import send_password_reset, send_welcome_email
 from app.core.useragent import describe_user_agent
@@ -194,9 +195,15 @@ def auth_config():
     return {"providers": {"google": bool(settings.GOOGLE_CLIENT_ID)}}
 
 
+def _timed_hash(tm, password: str) -> str:
+    with tm.step("hash"):
+        return get_password_hash(password)
+
+
 @router.post("/signup", response_model=UserOut)
 def signup(payload: SignupRequest, request: Request):
     client_host = _client_host(request)
+    tm = Timer("signup")
     if has_sql():
         with get_sql_session() as session:
             try:
@@ -207,7 +214,7 @@ def signup(payload: SignupRequest, request: Request):
                         VALUES (:id, :email, :password_hash)
                         """
                     ),
-                    {"id": str(uuid4()), "email": payload.email, "password_hash": get_password_hash(payload.password)},
+                    {"id": str(uuid4()), "email": payload.email, "password_hash": _timed_hash(tm, payload.password)},
                 )
             except IntegrityError as exc:
                 raise HTTPException(status_code=status.HTTP_400_BAD_REQUEST, detail="Email already registered") from exc
@@ -237,17 +244,20 @@ def signup(payload: SignupRequest, request: Request):
                 except Exception as exc:
                     logger.warning("Could not store full name for %s: %s", result["id"], exc)
 
-        log_event(
-            event_type="auth.signup",
-            user_id=str(result["id"]),
-            path=str(request.url.path),
-            method=request.method,
-            status_code=200,
-            ip=client_host,
-            user_agent=request.headers.get("user-agent"),
-        )
+        with tm.step("audit"):
+            log_event(
+                event_type="auth.signup",
+                user_id=str(result["id"]),
+                path=str(request.url.path),
+                method=request.method,
+                status_code=200,
+                ip=client_host,
+                user_agent=request.headers.get("user-agent"),
+            )
 
-        send_welcome_email(payload.email)
+        with tm.step("welcome_email"):
+            send_welcome_email(payload.email)
+        tm.done()
 
         return {"id": str(result["id"]), "email": result["email"]}
 
@@ -403,33 +413,41 @@ def google_auth(payload: GoogleLoginRequest, request: Request):
 def login(payload: LoginRequest, request: Request):
     client_host = _client_host(request)
     key = f"login:{payload.email}" if payload.email else f"login:{client_host}"
-    _login_guard(key)
+    tm = Timer("login")
+    with tm.step("guard"):
+        _login_guard(key)
 
     if has_sql():
-        with get_sql_session() as session:
-            user = session.execute(
-                text("SELECT id, email, password_hash, is_deleted FROM users WHERE email = :email LIMIT 1"),
-                {"email": payload.email},
-            ).mappings().first()
+        with tm.step("db_select"):
+            with get_sql_session() as session:
+                user = session.execute(
+                    text("SELECT id, email, password_hash, is_deleted FROM users WHERE email = :email LIMIT 1"),
+                    {"email": payload.email},
+                ).mappings().first()
 
         if not user or not user.get("password_hash"):
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
         if user.get("is_deleted"):
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
 
-        if not verify_password(payload.password, user["password_hash"]):
+        with tm.step("verify"):
+            ok = verify_password(payload.password, user["password_hash"])
+        if not ok:
+            tm.done()
             raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid credentials")
 
-        log_event(
-            event_type="auth.login",
-            user_id=user["id"],
-            path=str(request.url.path),
-            method=request.method,
-            status_code=200,
-            ip=client_host,
-            user_agent=request.headers.get("user-agent"),
-            force_pii=True,
-        )
+        with tm.step("audit"):
+            log_event(
+                event_type="auth.login",
+                user_id=user["id"],
+                path=str(request.url.path),
+                method=request.method,
+                status_code=200,
+                ip=client_host,
+                user_agent=request.headers.get("user-agent"),
+                force_pii=True,
+            )
+        tm.done()
         return _issue_token_response(user_id=str(user["id"]), email=str(user["email"]))
 
     db = get_db()
