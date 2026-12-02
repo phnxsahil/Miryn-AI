@@ -7,6 +7,7 @@ from sqlalchemy import text
 
 from app.core.cache import publish_event
 from app.core.database import get_db, get_sql_session, has_sql
+from app.services import push_service
 from app.services.email_service import send_checkin
 from app.services.llm_service import LLMService, QuotaExhausted
 from app.services.outreach_scheduler import OutreachScheduler
@@ -37,6 +38,24 @@ def _provider_side_failure(exc: Exception) -> bool:
     """True when the failure is provider-side (quota exhausted, retired model,
     rate limited) and therefore affects every remaining item in the batch."""
     return isinstance(exc, QuotaExhausted) or getattr(exc, "code", None) in (404, 429)
+
+
+def _wants_push(user_id: str) -> bool:
+    """Honour the user's check-in reminder preference (default on)."""
+    try:
+        if not has_sql():
+            return False
+        with get_sql_session() as session:
+            row = session.execute(
+                text("SELECT notification_preferences FROM users WHERE id = :user_id"),
+                {"user_id": user_id},
+            ).first()
+        prefs = row[0] if row else None
+        if isinstance(prefs, str):
+            prefs = json.loads(prefs)
+        return bool((prefs or {}).get("checkin_reminders", True))
+    except Exception:
+        return False
 
 
 async def process_outreach():
@@ -104,6 +123,10 @@ async def process_outreach():
                     **notification,
                     "created_at": notification["created_at"].isoformat()
                 }).execute()
+
+            # 3b. Generic push (off unless PUSH_ENABLED and a server key are set)
+            if _wants_push(user_id):
+                push_service.send_checkin_push(user_id)
 
             # 4. Publish event for real-time UI
             publish_event(user_id, {"type": "notification.new", "payload": notification})

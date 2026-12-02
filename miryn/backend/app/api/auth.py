@@ -601,6 +601,7 @@ def delete_account(user_id: str = Depends(get_current_user_id)):
                 ),
                 {"email": anonymized, "user_id": user_id},
             )
+            session.execute(text("DELETE FROM push_tokens WHERE user_id = :user_id"), {"user_id": user_id})
     else:
         db = get_db()
         db.table("users").update(
