@@ -5,7 +5,8 @@ import logging
 from sqlalchemy import text
 from app.core.database import get_db, has_sql, get_sql_session
 from app.core.security import get_current_user_id
-from app.schemas.notifications import NotificationPreferences
+from app.schemas.notifications import NotificationPreferences, PushTokenIn
+from app.services import push_service
 
 router = APIRouter(prefix="/notifications", tags=["notifications"])
 logger = logging.getLogger(__name__)
@@ -45,6 +46,19 @@ def update_preferences(payload: NotificationPreferences, user_id: str = Depends(
         }).eq("id", user_id).execute()
         
     return {"message": "Preferences updated"}
+
+
+@router.post("/push-token")
+def register_push_token(payload: PushTokenIn, user_id: str = Depends(get_current_user_id)):
+    """Register this device for push. Idempotent; the token is never returned."""
+    stored = push_service.register_token(user_id, payload.token, payload.platform)
+    return {"registered": bool(stored)}
+
+
+@router.delete("/push-token")
+def remove_push_token(payload: PushTokenIn, user_id: str = Depends(get_current_user_id)):
+    push_service.remove_token(user_id, payload.token)
+    return {"removed": True}
 
 
 @router.get("/")
