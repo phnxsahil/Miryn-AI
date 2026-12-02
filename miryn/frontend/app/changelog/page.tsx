@@ -19,6 +19,17 @@ type Entry = {
 
 const entries: Entry[] = [
   {
+    version: "v0.8.9",
+    date: "December 2, 2026",
+    title: "Server support for push check-ins from the Android app",
+    live: true,
+    points: [
+      "The backend can now register an Android device for push notifications and send one fixed, generic line (\"Miryn has something for you.\") when a check-in is ready. No chat or memory text is ever put in a push.",
+      "It only applies to people who turn on the check-in reminder in the app, honours that setting, and drops a device token when you sign out or deactivate your account. Registering and removing a token was checked on a fictional test account against the live server.",
+      "Not yet verified: an actual push arriving on a real phone. The Android app build that registers devices has not been tried on a phone yet.",
+    ],
+  },
+  {
     version: "v0.8.8",
     date: "November 28, 2026",
     title: "Replies see the current conversation; deleted content stays out of the prompt",
