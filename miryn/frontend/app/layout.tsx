@@ -11,6 +11,8 @@ export const viewport: Viewport = {
 };
 
 export const metadata: Metadata = {
+  manifest: "/manifest.webmanifest",
+  appleWebApp: { capable: true, title: "Miryn", statusBarStyle: "black" },
   title: "Miryn AI — Persistent Memory & Evolving AI Companion",
   description: "An AI companion that remembers, learns, and evolves with you. Powered by 3-tier memory architecture and dynamic identity engine.",
   icons: {
