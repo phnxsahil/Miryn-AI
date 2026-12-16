@@ -136,11 +136,12 @@ Postgres loads `backend/migrations/` only when the data volume is created for th
 
 ## Docs
 
-Working notes live next to the code. The ones worth opening first:
+The working notes live in `docs/`, with two exceptions that stay at the repo root because tooling reads them from there: `AGENTS.MD` and `GEMINI.md`.
 
-- `SOP.md` and `AGENTS.MD` cover how work on this repo is meant to run.
-- `design-toolkit.md`, `performance_rationale.md` and the `FIGMA_*` notes hold the UI decisions and their reasons.
-- `SENTRY_SETUP.md` and `PRESETS_INSTRUCTIONS.md` cover error reporting and companion presets.
+- `docs/SOP.md` covers how work on this repo is meant to run.
+- `docs/design-toolkit.md`, `docs/performance_rationale.md` and the `docs/FIGMA_*` notes hold the UI decisions and their reasons.
+- `docs/SENTRY_SETUP.md` and `docs/PRESETS_INSTRUCTIONS.md` cover error reporting and companion presets.
+- `docs/AUTH_FIX_SUMMARY.md` and `docs/Miryn_Launch_Handbook.md` are the older audit and launch notes.
 - `reports/` holds the longer write-ups: architecture, evaluation, scaling, scenarios.
 
 ## Status
