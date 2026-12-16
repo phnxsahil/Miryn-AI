@@ -36,7 +36,7 @@ It is built as a working product, not a demo reel. Conversations stream, memorie
 3. **Stream.** The FastAPI SSE endpoint streams tokens back to the Next.js client as they arrive.
 4. **Reflect.** Once the conversation is stored, a Celery task extracts signals and the identity engine records any new version.
 
-The model layer is provider agnostic: `LLM_PROVIDER` switches between Gemini, OpenAI, Anthropic and Vertex without touching application code.
+Miryn runs on Gemini. The service layer also carries adapters for OpenAI, Anthropic and Vertex behind the same interface, selected with `LLM_PROVIDER`, but only Gemini is exercised in production.
 
 ## Stack
 
@@ -46,7 +46,7 @@ The model layer is provider agnostic: `LLM_PROVIDER` switches between Gemini, Op
 | API | FastAPI, Pydantic, SQLAlchemy |
 | Data | PostgreSQL with pgvector (Supabase client path where configured) |
 | Cache and jobs | Redis, Celery worker, Celery beat |
-| Models | Gemini, OpenAI, Anthropic, Vertex through one service layer |
+| Models | Gemini in production; OpenAI, Anthropic and Vertex adapters sit in the same service layer |
 | Ship | Docker Compose locally, Render blueprint in production |
 
 ## Run it locally
@@ -54,7 +54,7 @@ The model layer is provider agnostic: `LLM_PROVIDER` switches between Gemini, Op
 <details>
 <summary><b>Docker (recommended)</b></summary>
 
-Requires Docker Desktop and a key for at least one supported provider.
+Requires Docker Desktop and a Gemini API key.
 
 ```bash
 cd miryn
