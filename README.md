@@ -1,75 +1,67 @@
-# Miryn
+<p align="center">
+  <img src="miryn/frontend/public/miryn-logo.png" width="96" alt="Miryn logo" />
+</p>
 
-Miryn is an AI companion that remembers the conversations that matter and builds a versioned model of the person it is talking with.
+<h3 align="center">Miryn</h3>
 
-Instead of treating every chat as a blank slate, Miryn combines persistent memory, retrieval, reflection, and an evolving identity profile. The result is a prototype for conversations that can carry context forward without flattening a person into a single static persona.
+<p align="center"><i>An AI companion that remembers you between conversations.</i></p>
 
-**Product site:** [miryn-ai.vercel.app](https://miryn-ai.vercel.app)
+<p align="center">
+  <a href="https://miryn-ai.vercel.app"><b>Live app</b></a> &nbsp;·&nbsp;
+  <a href="https://miryn-ai.vercel.app/changelog">Changelog</a> &nbsp;·&nbsp;
+  <a href="#how-a-reply-is-built">How it works</a> &nbsp;·&nbsp;
+  <a href="#run-it-locally">Run it</a> &nbsp;·&nbsp;
+  <a href="#docs">Docs</a>
+</p>
 
-## What the experience includes
+---
 
-- **Streaming conversations.** Responses arrive token by token through the FastAPI SSE endpoint.
-- **Recalled context.** Relevant memories are retrieved from previous conversations before each reply.
-- **An evolving identity.** Traits, values, beliefs, emotions, patterns, conflicts, and open loops are versioned per user.
-- **Memory controls.** Users can inspect, export, and delete stored memories.
-- **Background reflection.** Celery workers analyse conversations for emotional signals, recurring patterns, and unfinished threads.
+Most chat products start every conversation from zero. Miryn keeps a memory of the person it is talking to: what was said, what mattered, and how their sense of themselves has shifted over time.
 
-## How it works
+It is built as a working product, not a demo reel. Conversations stream, memories are retrieved before each reply, and a background worker turns finished conversations into updates to a versioned identity profile.
 
-```mermaid
-flowchart LR
-    U[User message] --> O[Conversation orchestrator]
-    O --> R[Hybrid memory retrieval]
-    R --> L[LLM provider]
-    L --> S[Streaming response]
-    O --> M[Store conversation]
-    M --> C[Celery reflection task]
-    C --> I[Versioned identity]
-    I --> R
-```
+## What it does
 
-The memory layer combines semantic similarity, recency, and importance. Memories are grouped into three tiers: short-lived `transient` context in Redis, default `episodic` memories, and higher-importance `core` memories. The retrieval path uses Postgres with pgvector and caches context in Redis.
+| | |
+|---|---|
+| **Remembers across sessions** | Hybrid retrieval over stored memories (semantic similarity, recency, importance) runs before the model sees the message. |
+| **Keeps a versioned identity** | Traits, values, beliefs, emotions, patterns, conflicts and open loops are tracked per person. Every change is written as a new version and logged, so nothing is silently overwritten. |
+| **Reflects in the background** | Celery workers read finished conversations for emotional signals, recurring patterns and unfinished threads, then feed the identity engine. |
+| **Stays in the user's control** | Stored memories can be inspected, exported and deleted. Deleted conversations stay out of the reply prompt. |
 
-After a conversation is stored, reflection can update identity evidence asynchronously. Identity changes go through the identity engine, which creates a new version and records the change in the evolution log.
+## How a reply is built
 
-The LLM service is provider-agnostic. Configure `LLM_PROVIDER` as `gemini`, `openai`, `anthropic`, or `vertex`; embedding and chat configuration remain in the backend environment.
+1. **Retrieve.** The orchestrator pulls candidate memories in three tiers: `transient` context in Redis, `episodic` memories by default, `core` memories for what matters most.
+2. **Compose.** Retrieved context and the current identity version are assembled into the prompt.
+3. **Stream.** The FastAPI SSE endpoint streams tokens back to the Next.js client as they arrive.
+4. **Reflect.** Once the conversation is stored, a Celery task extracts signals and the identity engine records any new version.
 
-## Technical shape
+The model layer is provider agnostic: `LLM_PROVIDER` switches between Gemini, OpenAI, Anthropic and Vertex without touching application code.
 
-| Area | Implementation |
-| --- | --- |
+## Stack
+
+| Layer | Choice |
+|---|---|
 | Frontend | Next.js 14 App Router, React, TypeScript, Tailwind, Zustand |
 | API | FastAPI, Pydantic, SQLAlchemy |
-| Storage | PostgreSQL + pgvector, with a Supabase client path where configured |
+| Data | PostgreSQL with pgvector (Supabase client path where configured) |
 | Cache and jobs | Redis, Celery worker, Celery beat |
-| AI | Gemini, OpenAI, Anthropic, or Vertex through one service layer |
-| Deployment | Docker Compose locally; Render blueprint for the API and Redis |
+| Models | Gemini, OpenAI, Anthropic, Vertex through one service layer |
+| Ship | Docker Compose locally, Render blueprint in production |
 
-## Repository map
+## Run it locally
 
-```text
-miryn/
-├── backend/
-│   ├── app/api/       HTTP routers
-│   ├── app/services/  memory, identity, reflection, and LLM logic
-│   ├── app/workers/   Celery tasks
-│   └── migrations/    PostgreSQL schema and pgvector setup
-├── frontend/          Next.js application
-└── docker-compose.yml Local backend, frontend, Redis, Postgres, and workers
-```
+<details>
+<summary><b>Docker (recommended)</b></summary>
 
-## Run locally with Docker
-
-Prerequisites: Docker Desktop and an API key for at least one supported LLM provider.
-
-From the repository root:
+Requires Docker Desktop and a key for at least one supported provider.
 
 ```bash
 cd miryn
 cp .env.example .env
 ```
 
-Edit `miryn/.env` and set at least:
+Set at least these in `miryn/.env`:
 
 ```dotenv
 DATABASE_URL=postgresql+psycopg2://postgres:postgres@postgres:5432/miryn
@@ -80,67 +72,80 @@ SECRET_KEY=generate-a-long-random-secret
 ENCRYPTION_KEY=generate-a-fernet-key-or-use-a-long-random-value
 ```
 
-For another provider, set its API key and change `LLM_PROVIDER`. Generate an application secret with:
-
-```bash
-python -c "import secrets; print(secrets.token_urlsafe(32))"
-```
-
-Start the stack from `miryn/`:
-
 ```bash
 docker compose up -d --build
 ```
 
-The services are then available at:
+Frontend on http://localhost:3000, API on http://localhost:8000, API docs on http://localhost:8000/docs, Postgres on 5432, Redis on 6379.
 
-- Frontend: http://localhost:3000
-- API: http://localhost:8000
-- API documentation: http://localhost:8000/docs
-- Postgres: `localhost:5432`
-- Redis: `localhost:6379`
+Generate a secret with `python -c "import secrets; print(secrets.token_urlsafe(32))"`.
 
-Postgres loads the SQL files in `backend/migrations/` only when the `postgres_data` volume is created for the first time. If you add migrations to an existing volume, apply them manually in order.
+</details>
 
-## Run without Docker
+<details>
+<summary><b>Without Docker</b></summary>
 
-The backend expects Python 3.11 and a reachable PostgreSQL or Supabase database plus Redis.
+Needs Python 3.11, a reachable PostgreSQL (or Supabase) database and Redis.
 
 ```bash
-# backend
 cd miryn/backend
-python -m venv .venv
-# macOS/Linux
-source .venv/bin/activate
-# Windows PowerShell: .venv\Scripts\Activate.ps1
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8000
+```
 
-# frontend, in another terminal
+```bash
 cd miryn/frontend
 npm install
 npm run dev
 ```
 
-For a non-Docker frontend, set `NEXT_PUBLIC_API_URL` in `miryn/frontend/.env` to the backend URL. Backend variables are documented in `miryn/backend/.env.example`.
+Point `NEXT_PUBLIC_API_URL` at the backend in `miryn/frontend/.env`. Backend variables are documented in `miryn/backend/.env.example`.
 
-## Checks
+</details>
+
+<details>
+<summary><b>Checks</b></summary>
 
 ```bash
-# backend tests (SQLite-compatible test configuration)
-cd miryn/backend
-SECRET_KEY=test pytest -q
+# backend tests
+cd miryn/backend && SECRET_KEY=test pytest -q
 
 # frontend lint and encoding checks
-cd ../frontend
-npm run verify
+cd miryn/frontend && npm run verify
 ```
 
-## Deployment note
+CI runs the same two suites, plus a safety-regression pass and a landing-page reveal check.
 
-`render.yaml` describes the current Render deployment shape: a Docker web service for the API and a managed Redis instance. The local Compose file also defines Postgres, the frontend, Celery worker, and Celery beat. Run the worker processes wherever background reflection is required; they are not separate services in the current Render blueprint.
+</details>
 
-Miryn is an alpha/demo project. The core memory, identity, streaming, reflection, and account flows are implemented, but the system is still being iterated and should be evaluated as a prototype rather than a production-ready service.
+## Layout
+
+```text
+miryn/
+├── backend/
+│   ├── app/api/        HTTP routers
+│   ├── app/services/   memory, identity, reflection, LLM
+│   ├── app/workers/    Celery tasks
+│   └── migrations/     schema and pgvector setup
+├── frontend/           Next.js app
+└── docker-compose.yml  local stack
+```
+
+Postgres loads `backend/migrations/` only when the data volume is created for the first time. Apply new migrations by hand on an existing volume.
+
+## Docs
+
+Working notes live next to the code. The ones worth opening first:
+
+- `SOP.md` and `AGENTS.MD` cover how work on this repo is meant to run.
+- `design-toolkit.md`, `performance_rationale.md` and the `FIGMA_*` notes hold the UI decisions and their reasons.
+- `SENTRY_SETUP.md` and `PRESETS_INSTRUCTIONS.md` cover error reporting and companion presets.
+- `reports/` holds the longer write-ups: architecture, evaluation, scaling, scenarios.
+
+## Status
+
+Miryn is an alpha. Memory, identity, streaming, reflection and account flows are implemented and running; the system is still being iterated and should be read as a prototype rather than a production service.
 
 ## Author
 
