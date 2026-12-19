@@ -13,6 +13,11 @@ import Reveal from "./landing/Reveal";
 import WaveChart from "./landing/WaveChart";
 import styles from "./landing/LandingPage.module.css";
 
+// Android testing build. The APK lives on the portfolio's downloads folder;
+// bump this one line when a new build ships (miryn-app CI artifacts are
+// arm64-only today).
+const androidApk = "https://sharmasahil.me/downloads/miryn-0.5.5-14-arm64.apk";
+
 const stats = [
   ["Short, Episodic & Core Long-Term Memory", "3 layers", "Short, episodic, and core long-term memory for instant retrieval."],
   ["Background Identity Evolution", "24/7", "Asynchronous reflection workers continuously update your profile."],
@@ -77,6 +82,7 @@ export default function LandingPage() {
           </p>
           <div className="mt-9 flex flex-col justify-center gap-3 sm:flex-row">
             <a href="/signup" className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#FAFAFA] px-6 font-editorial text-base text-[#0A0A0A] transition-transform hover:-translate-y-0.5">Try Miryn Free</a>
+            <a href="#android" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/15 px-6 font-editorial text-base text-[#FAFAFA] transition-colors hover:border-white/50">Get the Android app ↓</a>
             <a href="#features" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/15 px-6 font-editorial text-base text-[#FAFAFA] transition-colors hover:border-white/50">Explore Features →</a>
           </div>
         </div>
@@ -104,6 +110,21 @@ export default function LandingPage() {
           <p className={styles.heroNote}>Your thoughts. Your pace. A fresh perspective.</p>
         </div>
         <div className={styles.meadowCaption}><span aria-hidden="true">✳</span> Room to reflect. Space to grow.</div>
+      </section>
+
+      <section id="android" className="relative isolate mx-auto max-w-6xl px-5 py-16 sm:px-8 lg:py-20">
+        <div className="rounded-[2rem] border border-white/10 bg-white/[0.035] px-6 py-10 sm:px-10 lg:flex lg:items-center lg:justify-between lg:gap-12">
+          <div className="max-w-xl">
+            <p className="section-eyebrow section-eyebrow--capabilities"><i />MIRYN ON ANDROID</p>
+            <h2 className="mt-4 font-editorial text-3xl leading-tight tracking-[-0.03em] sm:text-4xl">Carry the conversation in your pocket.</h2>
+            <p className="mt-4 text-sm leading-7 text-[#A3A3A3] sm:text-base">Same memory, same companion, as a native Android app. It is a testing build for arm64 phones: allow installs from your browser, then sign up with email inside the app. The first launch can take a minute while the free server wakes up.</p>
+          </div>
+          <div className="mt-8 flex flex-col gap-3 lg:mt-0 lg:min-w-[240px]">
+            <a href={androidApk} className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#FAFAFA] px-6 font-editorial text-base text-[#0A0A0A] transition-transform hover:-translate-y-0.5" data-track="android-download">Download the Android app</a>
+            <a href="https://sharmasahil.me/miryn-case-study/" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/15 px-6 font-editorial text-sm text-[#FAFAFA] transition-colors hover:border-white/50">What is in this build</a>
+            <p className="text-center text-[11px] leading-5 text-[#8F8F8F]">v0.5.5 testing build · arm64 · not on Google Play yet</p>
+          </div>
+        </div>
       </section>
 
       <dl className={styles.architectureStrip} aria-label="Miryn architecture">
