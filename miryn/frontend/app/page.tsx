@@ -6,6 +6,7 @@ import { Flower2, Sprout, Sun, CloudRain } from "lucide-react";
 import type { ReactNode } from "react";
 import type { Metadata } from "next";
 import AboutReveal from "./landing/AboutReveal";
+import AppSection from "./landing/AppSection";
 import CountUp from "./landing/CountUp";
 import LandingNav from "./landing/LandingNav";
 import MoodCarousel from "./landing/MoodCarousel";
@@ -210,6 +211,8 @@ export default function LandingPage() {
         </div>
       </section>
 
+      <AppSection />
+
       <section id="faq" className="mx-auto max-w-6xl px-5 py-20 sm:px-8 lg:py-28">
         <Reveal><p className="section-eyebrow section-eyebrow--faq"><i />FREQUENTLY ASKED QUESTIONS</p></Reveal>
         <Reveal><Flower2 className={styles.faqFlower} aria-hidden="true" /><h2 className="mt-5 font-editorial text-4xl leading-tight tracking-[-0.04em] sm:text-6xl">Everything You Need to Know About Miryn</h2></Reveal>
@@ -240,7 +243,7 @@ export default function LandingPage() {
         <div className="mx-auto grid max-w-6xl gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1.5fr_1fr_1fr]">
           <Reveal><div><a href="/" className="inline-flex min-h-11 items-center font-editorial text-2xl text-[#FAFAFA]">Miryn AI</a><p className="mt-4 max-w-xs text-sm leading-6 text-[#A3A3A3]">A little more understood.<br />A little more yourself.</p></div></Reveal>
           <Reveal><FooterColumn title="Sections" links={[["About", "#about"], ["Features", "#features"], ["FAQ's", "#faq"], ["Contact", "#contact"]]} /></Reveal>
-          <Reveal><FooterColumn title="Pages" links={[["Privacy & Security", "/privacy"], ["Terms of Service", "/terms"], ["Contact", "#contact"]]} /></Reveal>
+          <Reveal><FooterColumn title="Pages" links={[["Get the app", "#app"], ["Privacy & Security", "/privacy"], ["Terms of Service", "/terms"], ["Contact", "#contact"]]} /></Reveal>
         </div>
         <div className="mx-auto flex max-w-6xl flex-col gap-3 border-t border-white/10 px-5 py-6 text-xs text-[#8F8F8F] sm:flex-row sm:items-center sm:justify-between sm:px-8"><span>Miryn AI</span><span>© 2026 Miryn AI. All rights reserved. · Designed &amp; Built by <a href="https://sharmasahil.me" target="_blank" rel="noopener noreferrer" className="inline-flex min-h-11 items-center text-[#A3A3A3] underline underline-offset-4">Sahil Sharma</a></span></div>
       </footer>
