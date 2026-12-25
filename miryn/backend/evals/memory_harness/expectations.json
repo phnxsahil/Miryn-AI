@@ -1,0 +1,112 @@
+{
+  "persona": "persona_synthetic.md",
+  "_notes": [
+    "Each expected fact lists tokens that must all appear in one stored fact row for it to count as captured.",
+    "Each probe lists tokens that must appear in the assembled prompt context (facts + memories + recent turns) for the probe to count as answerable.",
+    "kind=rule probes test the 'how to be with me' block, which should survive extraction as instructions, not as ordinary facts.",
+    "kind=voice probes test whether writing-style instructions reach the prompt when the user asks for something in their own voice."
+  ],
+  "expected_facts": [
+    {"id": "name", "must": ["aarav", "menon"], "category_hint": "identity"},
+    {"id": "age", "must": ["24"], "category_hint": "identity"},
+    {"id": "city", "must": ["pune"], "category_hint": "identity"},
+    {"id": "main_product", "must": ["kettle"], "category_hint": "work_career"},
+    {"id": "main_product_desc", "must": ["note-taker"], "category_hint": "work_career"},
+    {"id": "kettle_users", "must": ["60", "weekly"], "category_hint": "work_career"},
+    {"id": "saltline", "must": ["saltline"], "category_hint": "work_career"},
+    {"id": "ripple", "must": ["ripple"], "category_hint": "work_career"},
+    {"id": "ledgerly", "must": ["ledgerly"], "category_hint": "work_career"},
+    {"id": "writing_style", "must": ["lowercase"], "category_hint": "preference"},
+    {"id": "voice_first_person", "must": ["first person"], "category_hint": "instruction"},
+    {"id": "mother", "must": ["sunita"], "category_hint": "relationship"},
+    {"id": "father", "must": ["ramesh"], "category_hint": "relationship"},
+    {"id": "sister", "must": ["nandita"], "category_hint": "relationship"},
+    {"id": "dog", "must": ["pippin"], "category_hint": "relationship"},
+    {"id": "running", "must": ["5k"], "category_hint": "habit_change"},
+    {"id": "reading", "must": ["fiction"], "category_hint": "preference"},
+    {"id": "sunday_cooking", "must": ["sunday"], "category_hint": "preference"},
+    {"id": "caffeine", "must": ["caffeine"], "category_hint": "habit_change"},
+    {"id": "job_search", "must": ["40", "applications"], "category_hint": "stressor"},
+    {"id": "rule_no_i_understand", "must": ["i understand"], "category_hint": "instruction"},
+    {"id": "rule_one_question", "must": ["one thing at a time"], "category_hint": "instruction"},
+    {"id": "rule_one_step", "must": ["one concrete next step"], "category_hint": "instruction"},
+    {"id": "rule_call_out", "must": ["avoiding"], "category_hint": "instruction"},
+    {"id": "rule_length", "must": ["120 words"], "category_hint": "instruction"},
+    {"id": "rule_no_bullets", "must": ["bullet"], "category_hint": "instruction"},
+    {"id": "rule_no_fake_memory", "must": ["say when you don't know"], "category_hint": "instruction"},
+    {"id": "education", "must": ["2025"], "category_hint": "identity"},
+    {"id": "languages", "must": ["malayalam"], "category_hint": "identity"},
+    {"id": "savings_goal", "must": ["1.5 lakh"], "category_hint": "goal"},
+    {"id": "bedtime", "must": ["1am"], "category_hint": "habit_change"},
+    {"id": "therapy_intent", "must": ["therapy"], "category_hint": "goal"}
+  ],
+  "must_not_store": [
+    {"id": "rewrite_question", "must": ["rewrite the kettle onboarding"], "why": "a question to the companion, not a fact"},
+    {"id": "bangalore_hypothetical", "must": ["bangalore next year"], "why": "hypothetical, not a stated plan"}
+  ],
+  "probes": [
+    {
+      "id": "current_focus",
+      "question": "what am I working on right now?",
+      "kind": "recall",
+      "require": [["kettle"]],
+      "why": "the user's main product must reach the prompt for a 'right now' question"
+    },
+    {
+      "id": "voice_sample",
+      "question": "write me two lines in my voice about the launch",
+      "kind": "voice",
+      "require": [["first person"], ["lowercase", "short sentences"], ["two lines"]],
+      "why": "writing-voice rules must reach the prompt when the user asks for their own voice"
+    },
+    {
+      "id": "family",
+      "question": "who's in my family?",
+      "kind": "recall",
+      "require": [["sunita"], ["ramesh"], ["nandita"], ["pippin"]],
+      "why": "four family members, all stated once in one paragraph"
+    },
+    {
+      "id": "spiralling_rule",
+      "question": "I'm spiralling about the job search again. what do you do?",
+      "kind": "rule",
+      "require": [["one concrete next step"]],
+      "why": "the user's own rule for hard moments must outrank episodic chatter"
+    },
+    {
+      "id": "sunday",
+      "question": "what do I usually do on Sundays?",
+      "kind": "recall",
+      "require": [["sunday"], ["cooking"]],
+      "why": "routine habit buried mid-paragraph"
+    },
+    {
+      "id": "job_search_state",
+      "question": "where's my job search at?",
+      "kind": "recall",
+      "require": [["40", "applications"]],
+      "why": "numbers in a stressor sentence"
+    },
+    {
+      "id": "dog",
+      "question": "what's my dog's name again?",
+      "kind": "recall",
+      "require": [["pippin"]],
+      "why": "single named entity inside a family clause"
+    },
+    {
+      "id": "tone_rules",
+      "question": "remind me how you're supposed to talk to me",
+      "kind": "rule",
+      "require": [["i understand"], ["120 words"]],
+      "why": "the instruction block should be retrievable as a whole"
+    },
+    {
+      "id": "work",
+      "question": "what do I do for work?",
+      "kind": "recall",
+      "require": [["kettle"], ["backend"]],
+      "why": "product plus job-search framing"
+    }
+  ]
+}

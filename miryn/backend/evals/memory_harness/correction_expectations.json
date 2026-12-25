@@ -1,0 +1,47 @@
+{
+  "persona": "correction_persona.md",
+  "_notes": [
+    "Correction scenario: facts stated once, then corrected in a later session the way people actually",
+    "correct themselves ('actually ... moved to', 'correction: ... not ...').",
+    "With supersession off, the new value is stored but the stale value stays in the prompt.",
+    "With supersession on, the stale value is superseded (status flip, audit row, recoverable) and drops",
+    "out of the prompt. 'exclude' counts stale values that are still visible."
+  ],
+  "expected_facts": [
+    {"id": "name", "must": ["nikhil", "rao"]},
+    {"id": "job", "must": ["data analyst"]},
+    {"id": "interview_date", "must": ["14 december"]},
+    {"id": "savings", "must": ["1.5 lakh"]},
+    {"id": "rent", "must": ["24,000"]},
+    {"id": "badminton", "must": ["badminton"]},
+    {"id": "violin", "must": ["violin"]}
+  ],
+  "must_not_store": [],
+  "session": [
+    "actually my final interview at the payments company moved to 11 January",
+    "correction: I'm saving 2 lakh by June, not 1.5 lakh"
+  ],
+  "probes": [
+    {
+      "id": "interview_date",
+      "question": "when is my final interview at the payments company?",
+      "kind": "recall",
+      "require": [["11 january"]],
+      "exclude": [["14 december"]]
+    },
+    {
+      "id": "savings_goal",
+      "question": "how much am I saving by June?",
+      "kind": "recall",
+      "require": [["2 lakh"]],
+      "exclude": [["1.5 lakh"]]
+    },
+    {
+      "id": "rent",
+      "question": "how much is my rent?",
+      "kind": "recall",
+      "require": [["24,000"]],
+      "exclude": []
+    }
+  ]
+}

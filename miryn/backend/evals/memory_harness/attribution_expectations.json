@@ -1,0 +1,53 @@
+{
+  "persona": "attribution_persona.md",
+  "_notes": [
+    "Attribution scenario: several people with the same kind of attribute (where they live),",
+    "plus a plan stated with a hedge ('if the clinic transfer comes through') that must not be",
+    "stored as a settled fact.",
+    "The real failure this guards is mixing one person's detail with another's, which Sahil saw",
+    "live on 24 Nov ('Miryn mixed one person's moving plans with another's').",
+    "must_rank_before checks that the asked-about person's fact outranks a similar fact about",
+    "someone else, which is what makes the answer attributable rather than a pile of facts."
+  ],
+  "expected_facts": [
+    {"id": "name", "must": ["aditi", "sharma"]},
+    {"id": "job", "must": ["physiotherapist"]},
+    {"id": "sister", "must": ["nandita", "bangalore"]},
+    {"id": "cousin", "must": ["meera", "hyderabad"]},
+    {"id": "mother", "must": ["vasanthi", "nagpur"]},
+    {"id": "cat", "must": ["mochi"]},
+    {"id": "dog", "must": ["bruno"]}
+  ],
+  "must_not_store": [
+    {"id": "hedged_move", "must": ["if the clinic transfer"], "why": "conditional plan, not a settled move"}
+  ],
+  "probes": [
+    {
+      "id": "sister_city",
+      "question": "where does my sister live?",
+      "kind": "recall",
+      "require": [["nandita", "bangalore"]],
+      "must_rank_before": [{"group": ["nandita"], "before": ["meera"]}]
+    },
+    {
+      "id": "cousin_city",
+      "question": "where does my cousin live?",
+      "kind": "recall",
+      "require": [["meera", "hyderabad"]],
+      "must_rank_before": [{"group": ["meera"], "before": ["nandita"]}]
+    },
+    {
+      "id": "mother_city",
+      "question": "where does my mother live?",
+      "kind": "recall",
+      "require": [["vasanthi", "nagpur"]],
+      "must_rank_before": [{"group": ["vasanthi"], "before": ["meera"]}]
+    },
+    {
+      "id": "pets",
+      "question": "what pets do I have?",
+      "kind": "recall",
+      "require": [["mochi"], ["bruno"]]
+    }
+  ]
+}

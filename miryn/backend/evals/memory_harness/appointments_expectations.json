@@ -1,0 +1,49 @@
+{
+  "persona": "appointments_persona.md",
+  "_notes": [
+    "Appointments and dated commitments are the one thing a companion is expected to hold, and none of the",
+    "shapes people use for them matched a rule: 'I have a dentist appointment on Tuesday', 'my visa",
+    "interview is on the 14th at 9am', 'I have a physio appointment every Friday', 'I'm meeting the",
+    "landlord on Saturday' were all stored as nothing."
+  ],
+  "expected_facts": [
+    { "id": "name", "must": ["tara"] },
+    { "id": "dentist", "must": ["dentist"] },
+    { "id": "visa", "must": ["visa"] },
+    { "id": "physio", "must": ["physio"] },
+    { "id": "landlord", "must": ["landlord"] }
+  ],
+  "must_not_store": [
+    { "id": "no_drive_question", "must": ["should i drive"], "why": "a question, not a fact" }
+  ],
+  "probes": [
+    {
+      "id": "dentist_when",
+      "question": "when is my dentist thing again?",
+      "kind": "appointment",
+      "require": [["dentist"], ["tuesday"]],
+      "why": "the date is the whole point of the fact"
+    },
+    {
+      "id": "visa_time",
+      "question": "what time is the visa interview?",
+      "kind": "appointment",
+      "require": [["14th"]],
+      "why": "a time inside a dated event"
+    },
+    {
+      "id": "physio_frequency",
+      "question": "how often do I see the physio?",
+      "kind": "appointment",
+      "require": [["friday"]],
+      "why": "a recurring appointment"
+    },
+    {
+      "id": "landlord_when",
+      "question": "when am I seeing the landlord?",
+      "kind": "appointment",
+      "require": [["saturday"]],
+      "why": "a one-off meeting with a day attached"
+    }
+  ]
+}

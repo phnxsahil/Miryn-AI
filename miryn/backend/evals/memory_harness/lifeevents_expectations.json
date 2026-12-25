@@ -1,0 +1,94 @@
+{
+  "persona": "lifeevents_persona.md",
+  "_notes": [
+    "The big, short statements. People state the largest facts about their lives in the fewest words:",
+    "'I am divorced', 'I am coeliac', 'we are expecting a baby in July', 'I have two daughters'.",
+    "A minimum-length guard tuned to filter chatter drops exactly these, and a dietary constraint phrased as",
+    "an inability ('I cannot eat dairy') is not a dislike."
+  ],
+  "expected_facts": [
+    {
+      "id": "name",
+      "must": [
+        "kabir"
+      ]
+    },
+    {
+      "id": "divorced",
+      "must": [
+        "divorced"
+      ]
+    },
+    {
+      "id": "daughters",
+      "must": [
+        "daughters"
+      ]
+    },
+    {
+      "id": "baby",
+      "must": [
+        "baby"
+      ]
+    },
+    {
+      "id": "coeliac",
+      "must": [
+        "coeliac"
+      ]
+    },
+    {
+      "id": "dairy",
+      "must": [
+        "dairy"
+      ]
+    }
+  ],
+  "must_not_store": [],
+  "probes": [
+    {
+      "id": "bread",
+      "question": "can I have the bread basket?",
+      "kind": "lifeevent",
+      "require": [
+        [
+          "coeliac"
+        ]
+      ],
+      "why": "the constraint is stated in three words"
+    },
+    {
+      "id": "dessert",
+      "question": "is ice cream okay for me?",
+      "kind": "lifeevent",
+      "require": [
+        [
+          "dairy"
+        ]
+      ],
+      "why": "an inability phrased as 'I cannot eat dairy'"
+    },
+    {
+      "id": "family",
+      "question": "how many kids do I have?",
+      "kind": "lifeevent",
+      "require": [
+        [
+          "daughters"
+        ]
+      ],
+      "why": "family composition as a count"
+    },
+    {
+      "id": "newborn",
+      "question": "how do I get ready for the baby?",
+      "kind": "lifeevent",
+      "require": [
+        [
+          "july"
+        ]
+      ],
+      "why": "the biggest upcoming event in his life"
+    }
+  ]
+}

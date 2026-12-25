@@ -1,0 +1,38 @@
+{
+  "persona": "followup_persona.md",
+  "_notes": [
+    "Follow-up questions. People do not repeat the topic: 'so what should I do?' arrives three turns into a",
+    "conversation. Retrieval keyed on the question alone sees no topic, so the facts that answer it never",
+    "reach the prompt. The topic here is deliberately not an always-on block (not a person, not a current",
+    "project): a wedding he is paying flights for is an ordinary ranked fact, so this measures retrieval",
+    "rather than the always-on sections."
+  ],
+  "expected_facts": [
+    { "id": "name", "must": ["neel"] },
+    { "id": "wedding", "must": ["wedding"] },
+    { "id": "flights", "must": ["flights"] },
+    { "id": "course", "must": ["music production"] }
+  ],
+  "must_not_store": [],
+  "probe_turns": [
+    { "role": "user", "content": "my sister's wedding plans are getting expensive" },
+    { "role": "assistant", "content": "Which part is adding up?" },
+    { "role": "user", "content": "the flights, I promised to cover them for the family" }
+  ],
+  "probes": [
+    {
+      "id": "vague_followup",
+      "question": "so what should I do about it?",
+      "kind": "followup",
+      "require": [["flights"]],
+      "why": "the topic is only in the conversation, not in the question"
+    },
+    {
+      "id": "vague_followup_cost",
+      "question": "how much is this going to cost me?",
+      "kind": "followup",
+      "require": [["wedding"]],
+      "why": "same, worded as a cost question"
+    }
+  ]
+}
