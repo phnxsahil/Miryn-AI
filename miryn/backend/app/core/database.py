@@ -1,19 +1,25 @@
-from typing import Optional
+from typing import Optional, TYPE_CHECKING
 from contextlib import contextmanager
 from datetime import datetime, timedelta
 import logging
-from supabase import create_client, Client
 from sqlalchemy import create_engine, text
 from sqlalchemy.orm import sessionmaker
 from app.config import settings
+
+if TYPE_CHECKING:  # pragma: no cover - typing only
+    from supabase import Client
 
 logger = logging.getLogger(__name__)
 
 
 class Database:
     def __init__(self) -> None:
-        self.supabase: Optional[Client] = None
+        self.supabase: Optional["Client"] = None
         if settings.SUPABASE_URL and settings.SUPABASE_SERVICE_ROLE_KEY:
+            # Imported only on the Supabase backend: the client pulls in ~40 MB
+            # resident that a Postgres-only deploy (the production path) never uses.
+            from supabase import create_client
+
             self.supabase = create_client(
                 settings.SUPABASE_URL,
                 settings.SUPABASE_SERVICE_ROLE_KEY,
@@ -72,7 +78,7 @@ class Database:
 _db = Database()
 
 
-def get_db() -> Client:
+def get_db() -> "Client":
     if not _db.supabase:
         raise RuntimeError("Supabase is not configured. Set SUPABASE_URL and SUPABASE_SERVICE_ROLE_KEY.")
     return _db.supabase
