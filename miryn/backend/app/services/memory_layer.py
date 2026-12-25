@@ -14,6 +14,91 @@ from app.core.embeddings import embedding_service
 from app.core.encryption import encrypt_text, decrypt_text
 
 
+_MEMORY_STOPWORDS = {
+    "the", "a", "an", "and", "but", "so", "of", "to", "at", "on", "in", "for",
+    "is", "am", "are", "was", "were", "be", "been", "being", "it", "its",
+    "i", "im", "me", "my", "we", "us", "our", "you", "your", "he", "she",
+    "they", "them", "their", "this", "that", "these", "those", "there",
+    "again", "still", "really", "very", "just", "about", "with", "from",
+    "have", "has", "had", "do", "does", "did", "can", "cant", "not", "no",
+    "tonight", "today", "now", "honestly", "feel", "feeling", "felt",
+}
+
+
+def _content_tokens(value: str) -> tuple[set[str], set[str]]:
+    """Content words of a memory, plus the ones that carry a specific value.
+
+    Returns (tokens, distinctive). Distinctive means capitalised mid-sentence
+    or containing a digit: a month, a name, a place, an amount. Those are what
+    make two otherwise identical sentences different facts.
+    """
+    tokens: set[str] = set()
+    distinctive: set[str] = set()
+    words = value.replace("'", "").split()
+    for position, raw in enumerate(words):
+        token = "".join(ch for ch in raw if ch.isalnum())
+        if len(token) < 3 or token.lower() in _MEMORY_STOPWORDS:
+            continue
+        if token[0].isupper() and position > 0:
+            distinctive.add(token.lower())
+        if any(ch.isdigit() for ch in token):
+            distinctive.add(token.lower())
+        stemmed = token.lower()
+        for suffix in ("ing", "ies", "es", "ed", "s"):
+            if len(stemmed) > 4 and stemmed.endswith(suffix):
+                stemmed = stemmed[: -len(suffix)]
+                break
+        tokens.add(stemmed)
+    return tokens, distinctive
+
+
+def _is_restatement(a: str, b: str, threshold: float = 0.8) -> bool:
+    """True when one memory is a rewording of the other.
+
+    Two rules, because either alone gets a real case wrong:
+
+    - One memory's words are almost all inside the other's. This catches
+      "anxious about the interview" and "still anxious about the interview".
+    - The words that differ are not the specific ones. "The interview is
+      making me anxious" and "anxious about the interview tomorrow" are one
+      event; "sister visited in March" and "sister visited in April" are two,
+      and what separates them is a month, which is distinctive.
+    """
+    ta, da = _content_tokens(a)
+    tb, db = _content_tokens(b)
+    if not ta or not tb:
+        return False
+    shared = ta & tb
+    if not shared:
+        return False
+    if len(shared) / min(len(ta), len(tb)) >= threshold:
+        return True
+    if len(shared) < 2:
+        return False
+    # Nothing specific separates them: every month, name, place or amount on
+    # either side is one they share.
+    return da.issubset(shared) and db.issubset(shared)
+
+
+def distinct_memories(items: List[Dict[str, Any]], limit: int) -> List[Dict[str, Any]]:
+    """Keep the first phrasing of each memory, then fill the remaining slots.
+
+    Order is preserved (recent conversation first, then score order), so the
+    kept memory is the one the user most recently or most strongly said.
+    """
+    kept: List[Dict[str, Any]] = []
+    kept_text: List[str] = []
+    for item in items:
+        if len(kept) >= limit:
+            break
+        content = str(item.get("content") or "")
+        if any(_is_restatement(content, other) for other in kept_text):
+            continue
+        kept.append(item)
+        kept_text.append(content)
+    return kept[:limit] if kept else items[:limit]
+
+
 def chat_tier_for(importance: float) -> str:
     return "core" if importance >= 0.8 else "episodic"
 
@@ -45,6 +130,9 @@ class MemoryLayer:
         self.transient_ttl_seconds = 2 * 60 * 60
         self.episodic_days = 7
         self.transient_list_max = 50
+        # Set by retrieve_context so the fact store can rank facts
+        # semantically without paying for a second embedding request.
+        self.last_query_embedding: List[float] | None = None
 
     async def store_conversation(
         self,
@@ -139,6 +227,7 @@ class MemoryLayer:
                 pass
 
         query_embedding, query_embedding_source = await asyncio.to_thread(self.embedder.embed_with_source, query)
+        self.last_query_embedding = query_embedding if query_embedding_source != "hash_fallback" else None
 
         transient_results = self._transient_search(user_id, conversation_id, limit=10)
         if query_embedding_source == "hash_fallback":
@@ -181,6 +270,11 @@ class MemoryLayer:
         reserved = min(len(available), self.MIN_PERSISTED_SLOTS, max(limit, 0) // 2)
         transient_results = transient_results[-(limit - reserved):] if limit - reserved > 0 else []
         combined = self._prepend_transient(transient_results, scored)
+        # The prompt has a fixed number of memory slots, and eight variations of
+        # "anxious about the interview" used to take five of them. Keep the
+        # first phrasing of a thing and spend the freed slots on the next
+        # distinct memory instead.
+        combined = self._distinct_memories(combined, limit)
 
         try:
             self.cache.setex(cache_key, 3600, json.dumps(combined[:limit], default=_json_safe))
@@ -912,6 +1006,14 @@ class MemoryLayer:
             return items
         except Exception:
             return []
+
+    def _distinct_memories(
+        self,
+        items: List[Dict[str, Any]],
+        limit: int,
+    ) -> List[Dict[str, Any]]:
+        """Drop memories that only restate one already kept, then fill to limit."""
+        return distinct_memories(items, limit)
 
     def _prepend_transient(
         self,
