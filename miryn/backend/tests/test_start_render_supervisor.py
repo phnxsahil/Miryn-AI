@@ -54,5 +54,5 @@ def test_worker_command_is_one_solo_worker():
     argv = start_render.worker_argv()
     assert argv[1:3] == ["-m", "celery"]
     assert "--pool=solo" in argv
-    assert argv[argv.index("--concurrency") + 1] == "1"
-    assert argv[argv.index("--pidfile") + 1] == "/tmp/miryn-celery.pid"
+    assert "--concurrency=1" in argv
+    assert "--pidfile=/tmp/miryn-celery.pid" in argv
