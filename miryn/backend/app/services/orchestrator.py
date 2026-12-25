@@ -80,11 +80,7 @@ class ConversationOrchestrator:
             "recent_turns": recent_turns,
         }
         try:
-            context["known_facts"] = FactStore().list_for_prompt(
-                user_id,
-                query=message,
-                query_embedding=self.memory.last_query_embedding,
-            )
+            context["known_facts"] = FactStore().list_top(user_id, 8, query=message)
         except Exception:
             self.logger.exception("Known-fact retrieval failed for user %s", user_id)
             context["known_facts"] = []

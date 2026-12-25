@@ -860,9 +860,6 @@ Formatting requirements:
 - Answer directly with a conversational, insightful tone.
 - Use markdown only when strictly necessary for clarity.
 - Do not end with a question unless your style above allows it and you genuinely want the answer.
-- If they ask you to write as them or in their voice, write in the first person as them, follow any style rules they gave, and do not describe their feelings back to them in the third person.
-- If they ask about themselves, answer from the facts above. If a fact is not there, say you don't have it rather than guessing or inventing detail.
-- The fact list above is the current truth. Earlier conversation text can contain details that were later corrected; do not repeat an old value as if it were current.
 - For medical/health questions, include a brief safety note and suggest professional help.""")
         return "\n\n".join(parts)
 
@@ -894,23 +891,7 @@ Formatting requirements:
         recent_turns = context.get("recent_turns", [])
 
         context_parts = []
-        if isinstance(known_facts, dict):
-            # Sectioned memory: each block has its own budget, so a rule or a
-            # product cannot be pushed out by episodic chatter.
-            sections = (
-                ("instructions", "HOW THEY WANT YOU TO TALK TO THEM (their own words; follow these):"),
-                ("identity", "WHO THEY ARE:"),
-                ("people", "PEOPLE IN THEIR LIFE:"),
-                ("current", "WHAT THEY'RE WORKING ON NOW (most recent first):"),
-                ("facts", "OTHER STABLE FACTS ABOUT THEM (use naturally, do not recite):"),
-            )
-            for key, header in sections:
-                items = known_facts.get(key) or []
-                if not items:
-                    continue
-                context_parts.append(header)
-                context_parts.extend(self._format_fact_line(fact) for fact in items)
-        elif known_facts:
+        if known_facts:
             context_parts.append("What you know about this user (stable facts, use naturally, do not recite):")
             context_parts.extend(self._format_fact_line(fact) for fact in known_facts[:8])
         if memories:
