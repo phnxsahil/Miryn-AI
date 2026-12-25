@@ -439,7 +439,12 @@ async def stream_message(request: ChatRequest, user_id: str = Depends(get_curren
         logger.exception("Importance scoring failed for user %s", user_id)
     known_facts = []
     try:
-        known_facts = await asyncio.to_thread(FactStore().list_top, user_id, 8, request.message)
+        known_facts = await asyncio.to_thread(
+            FactStore().list_for_prompt,
+            user_id,
+            request.message,
+            orchestrator.memory.last_query_embedding,
+        )
     except Exception:
         logger.exception("Known-fact retrieval failed for user %s", user_id)
     _fire_and_forget(_store_stream_facts(user_id, heuristic_facts, user_msg_id), "store_stream_facts", user_id)

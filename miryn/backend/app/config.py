@@ -61,10 +61,24 @@ class Settings(BaseSettings):
     # ahead of the fact it corrects. Separate from the supersession gate -
     # no status flip, no importance mutation, no supersession row, and
     # flipping it restores pure importance ordering with no data change.
-    # OFF by default: enable only after the LLM extractor's correction
-    # markers are validated against real fictional conversations.
+    # Read-path correction ordering: a validated explicit correction sorts
+    # ahead of the fact it corrects. Separate from the supersession gate -
+    # no status flip, no importance mutation, no supersession row, and
+    # flipping it restores pure importance ordering with no data change.
+    # Measured 13 Dec 2026: with the sectioned prompt this changes nothing
+    # (the newer fact already sorts first by recency), so it stays OFF until
+    # there is a case it actually moves. The correction marker is still
+    # stored, which is what supersession and the UI read.
     MEMORY_CORRECTION_ORDERING_ENABLED: bool = False
-    IMPORTANCE_MAX_FACTS_PER_MESSAGE: int = 3
+    # Safety bound on facts extracted from one message, not a working budget.
+    # It used to be 3, which discarded most of a long profile message.
+    IMPORTANCE_MAX_FACTS_PER_MESSAGE: int = 40
+    # One embedding request per stored fact, so facts can be ranked
+    # semantically against the question. Costs embedding quota per fact.
+    MEMORY_FACT_EMBEDDINGS: bool = False
+    # Storage floor for a fact. 0.6 used to drop every ordinary preference
+    # (0.55); instructions and projects score far above this.
+    IMPORTANCE_STORE_MIN: float = 0.4
     SANCTUARY_MIN_USER_MESSAGES: int = 10
 
     # App
