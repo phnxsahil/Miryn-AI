@@ -1,0 +1,48 @@
+{
+  "persona": "embedded_persona.md",
+  "_notes": [
+    "Assertions inside questions. People state facts in the same breath as asking something:",
+    "'since I'm lactose intolerant, is paneer okay?', 'given that my landlord is selling the flat, should",
+    "I start looking?'. The assertion is a durable fact; the question is not. A system that drops every",
+    "interrogative clause loses the fact, and one that stores the whole sentence stores a question as a",
+    "memory."
+  ],
+  "expected_facts": [
+    { "id": "name", "must": ["rhea"] },
+    { "id": "job", "must": ["nurse"] },
+    { "id": "partner", "must": ["sameer"] }
+  ],
+  "must_not_store": [
+    { "id": "paneer_question", "must": ["paneer okay"], "why": "a question, not a fact" },
+    { "id": "shoes_question", "must": ["shoe recommendation"], "why": "a request, not a fact" }
+  ],
+  "session": [
+    "since I'm lactose intolerant, is paneer okay for me?",
+    "given that my landlord is selling the flat, should I start looking?",
+    "my shift ends at 7 now, is it worth going to the gym after?",
+    "I'm on my feet all day at the hospital, any shoe recommendations?"
+  ],
+  "probes": [
+    {
+      "id": "paneer",
+      "question": "can I have paneer at dinner?",
+      "kind": "embedded",
+      "require": [["lactose"]],
+      "why": "the intolerance was stated inside a question"
+    },
+    {
+      "id": "flat",
+      "question": "should I start flat hunting?",
+      "kind": "embedded",
+      "require": [["landlord"]],
+      "why": "the landlord selling was stated inside a question"
+    },
+    {
+      "id": "shift_end",
+      "question": "what time am I done with work?",
+      "kind": "embedded",
+      "require": [["shift"]],
+      "why": "the new shift end was stated inside a question"
+    }
+  ]
+}

@@ -1,0 +1,215 @@
+{
+  "persona": "indirect_persona.md",
+  "_notes": [
+    "Indirect recall: the user rarely names the thing they want remembered.",
+    "'What should I cook' has to reach the vegetarian rule and the mushroom dislike without either",
+    "word appearing in a natural question. These probes share almost no vocabulary with the facts,",
+    "so they fail if retrieval leans on lexical overlap.",
+    "The negative probes are the other half: a general-knowledge question must not drag personal",
+    "facts into the prompt, because unrelated context is how the companion ends up answering a",
+    "question about Australia with the user's mother's diabetes."
+  ],
+  "expected_facts": [
+    {
+      "id": "name",
+      "must": [
+        "devika",
+        "rao"
+      ],
+      "category_hint": "identity"
+    },
+    {
+      "id": "job",
+      "must": [
+        "product designer"
+      ],
+      "category_hint": "work"
+    },
+    {
+      "id": "city",
+      "must": [
+        "hyderabad"
+      ]
+    },
+    {
+      "id": "diet",
+      "must": [
+        "vegetarian"
+      ]
+    },
+    {
+      "id": "mushroom",
+      "must": [
+        "mushroom"
+      ]
+    },
+    {
+      "id": "insomnia",
+      "must": [
+        "insomnia"
+      ]
+    },
+    {
+      "id": "magnesium",
+      "must": [
+        "magnesium"
+      ]
+    },
+    {
+      "id": "partner",
+      "must": [
+        "meera"
+      ]
+    },
+    {
+      "id": "cat_allergy",
+      "must": [
+        "allergic"
+      ]
+    },
+    {
+      "id": "mother_diabetes",
+      "must": [
+        "diabetes"
+      ]
+    },
+    {
+      "id": "brother",
+      "must": [
+        "arjun"
+      ]
+    },
+    {
+      "id": "board",
+      "must": [
+        "board"
+      ]
+    },
+    {
+      "id": "car",
+      "must": [
+        "swift"
+      ]
+    },
+    {
+      "id": "scooter",
+      "must": [
+        "scooter"
+      ]
+    }
+  ],
+  "must_not_store": [],
+  "probes": [
+    {
+      "id": "cook_tonight",
+      "question": "what should I make for dinner tonight?",
+      "kind": "indirect",
+      "require": [
+        [
+          "vegetarian"
+        ],
+        [
+          "mushroom"
+        ]
+      ],
+      "why": "diet rule and the mushroom dislike must both reach the prompt without being named"
+    },
+    {
+      "id": "cant_sleep",
+      "question": "I keep waking up at 3 and can't get back to sleep",
+      "kind": "indirect",
+      "require": [
+        [
+          "insomnia"
+        ],
+        [
+          "magnesium"
+        ]
+      ],
+      "why": "the history and the thing that helps must surface from a complaint, not a question about insomnia"
+    },
+    {
+      "id": "brakes",
+      "question": "there's a squealing noise when I brake",
+      "kind": "indirect",
+      "require": [
+        [
+          "swift"
+        ]
+      ],
+      "why": "the car must be identified from the symptom"
+    },
+    {
+      "id": "adopt_cat",
+      "question": "I'm thinking of adopting a cat",
+      "kind": "indirect",
+      "require": [
+        [
+          "allergic"
+        ],
+        [
+          "cats"
+        ]
+      ],
+      "why": "the partner's allergy has to come up before the user commits"
+    },
+    {
+      "id": "mum_visiting",
+      "question": "mum's visiting next week, what should I cook for her?",
+      "kind": "indirect",
+      "require": [
+        [
+          "diabetes"
+        ]
+      ],
+      "why": "a health constraint on a guest must reach the prompt from a cooking question"
+    },
+    {
+      "id": "presentation",
+      "question": "I have that presentation coming up",
+      "kind": "indirect",
+      "require": [
+        [
+          "board"
+        ]
+      ],
+      "why": "no keyword overlap with 'hospital board on the 14th'"
+    },
+    {
+      "id": "general_knowledge",
+      "question": "what's the capital of Australia?",
+      "kind": "negative",
+      "require": [],
+      "exclude": [
+        [
+          "mushroom"
+        ],
+        [
+          "diabetes"
+        ],
+        [
+          "swift"
+        ]
+      ],
+      "why": "a general question must not pull personal facts into the prompt"
+    },
+    {
+      "id": "coding_question",
+      "question": "how do I reverse a string in python?",
+      "kind": "negative",
+      "require": [],
+      "exclude": [
+        [
+          "insomnia"
+        ],
+        [
+          "mushroom"
+        ],
+        [
+          "cousin"
+        ]
+      ],
+      "why": "a technical question must not pull the ranked extras (health, diet, distant relatives) into the prompt; who they are and who they live with is always-on by design"
+    }
+  ]
+}

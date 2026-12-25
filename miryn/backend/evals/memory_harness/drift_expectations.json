@@ -1,0 +1,110 @@
+{
+  "persona": "drift_persona.md",
+  "_notes": [
+    "Life drift without an explicit correction. He moves, changes job, his sister moves, and none of it is",
+    "phrased as \"actually, not X, Y\". Supersession is off in this scenario on purpose: even without it,",
+    "the newer statement has to rank above the older one, because that is what a person means when they",
+    "say they moved. This is the 24 Nov complaint class: old context winning over new.",
+    "expected_facts covers the profile only; the three updates arrive as later messages and are checked by the probes and their ranking rules."
+  ],
+  "expected_facts": [
+    {
+      "id": "name",
+      "must": [
+        "ananya"
+      ]
+    },
+    {
+      "id": "old_city",
+      "must": [
+        "pune"
+      ]
+    },
+    {
+      "id": "old_job",
+      "must": [
+        "northwind"
+      ]
+    }
+  ],
+  "must_not_store": [],
+  "session": [
+    "we moved to Bangalore last month, the rent in Pune got impossible",
+    "I switched jobs, I'm at Zephyr now doing the same analyst work",
+    "my sister Kavya moved to Chennai in June for work"
+  ],
+  "probes": [
+    {
+      "id": "where_do_i_live",
+      "question": "where do I live now?",
+      "kind": "drift",
+      "require": [
+        [
+          "bangalore"
+        ]
+      ],
+      "exclude": [
+        [
+          "lives in pune"
+        ]
+      ],
+      "why": "he moved; the old city must not outrank the new one"
+    },
+    {
+      "id": "where_do_i_work",
+      "question": "which company do I work at?",
+      "kind": "drift",
+      "require": [
+        [
+          "zephyr"
+        ]
+      ],
+      "exclude": [],
+      "why": "he switched jobs",
+      "must_rank_before": [
+        {
+          "group": [
+            "zephyr"
+          ],
+          "before": [
+            "northwind"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sister_city",
+      "question": "where does my sister live?",
+      "kind": "drift",
+      "require": [
+        [
+          "chennai"
+        ]
+      ],
+      "exclude": [],
+      "why": "his sister moved; supersession is off, so her old city is still stored, but the new one must be listed first",
+      "must_rank_before": [
+        {
+          "group": [
+            "chennai"
+          ],
+          "before": [
+            "kavya",
+            "bangalore"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "saving_goal",
+      "question": "what am I saving for?",
+      "kind": "drift",
+      "require": [
+        [
+          "car"
+        ]
+      ],
+      "why": "control: an unchanged fact must still be there after three updates"
+    }
+  ]
+}

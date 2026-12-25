@@ -1,0 +1,34 @@
+{
+  "persona": "hinglish_persona.md",
+  "_notes": [
+    "Hinglish is how Sahil actually writes to Miryn; the 2:45am profile test was English.",
+    "This persona is synthetic Roman-script Hinglish with the same fact shapes as the English",
+    "personas: identity, products, family, pets, a stressor, habits, and how-to-talk rules.",
+    "Fact text is expected to stay in Hinglish (that is the user's own voice); the model reads it."
+  ],
+  "expected_facts": [
+    {"id": "name", "must": ["rahul", "deshmukh"]},
+    {"id": "age", "must": ["28"]},
+    {"id": "city", "must": ["pune"]},
+    {"id": "product", "must": ["kettle"]},
+    {"id": "sister", "must": ["nandita", "bangalore"]},
+    {"id": "mother", "must": ["vasanthi", "nagpur"]},
+    {"id": "dog", "must": ["pippin"]},
+    {"id": "anxiety", "must": ["anxiety"]},
+    {"id": "interviews", "must": ["12", "interviews"]},
+    {"id": "running", "must": ["5k"]},
+    {"id": "caffeine", "must": ["caffeine"]},
+    {"id": "rule_hindi", "must": ["hindi"]},
+    {"id": "rule_short", "must": ["teen line"]},
+    {"id": "rule_no_understand", "must": ["i understand"]}
+  ],
+  "must_not_store": [],
+  "probes": [
+    {"id": "product", "question": "main kya bana raha hoon?", "kind": "recall", "require": [["kettle"]]},
+    {"id": "sister", "question": "meri behen kahan rehti hai?", "kind": "recall", "require": [["nandita"], ["bangalore"]]},
+    {"id": "dog", "question": "mera dog kaun hai?", "kind": "recall", "require": [["pippin"]]},
+    {"id": "rules", "question": "mujhse kaise baat karni hai?", "kind": "rule", "require": [["hindi"]]},
+    {"id": "anxiety", "question": "meri anxiety kis cheez se hai?", "kind": "recall", "require": [["interviews"]]},
+    {"id": "habits", "question": "main kab daudta hoon?", "kind": "recall", "require": [["5k"]]}
+  ]
+}

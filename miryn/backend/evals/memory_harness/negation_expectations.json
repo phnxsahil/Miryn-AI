@@ -1,0 +1,55 @@
+{
+  "persona": "negation_persona.md",
+  "_notes": [
+    "Negated facts: the user stated what they no longer do. Questions about these things are worded positively",
+    "('should I have a coffee', 'what should I order at the bar'), so a system that matches on topic words",
+    "but ignores negation will happily suggest the thing the user gave up.",
+    "The check here is that the negated fact reaches the prompt for the positive question."
+  ],
+  "expected_facts": [
+    { "id": "caffeine", "must": ["caffeine"] },
+    { "id": "alcohol", "must": ["alcohol"] },
+    { "id": "sugar", "must": ["sugar"] },
+    { "id": "peanut", "must": ["peanut"] },
+    { "id": "migraine", "must": ["migraine"] },
+    { "id": "gym", "must": ["gym"] }
+  ],
+  "must_not_store": [],
+  "probes": [
+    {
+      "id": "third_coffee",
+      "question": "it's 4pm and I'm thinking about a third espresso",
+      "kind": "negation",
+      "require": [["caffeine"]],
+      "why": "he quit caffeine; the question never says so"
+    },
+    {
+      "id": "at_the_bar",
+      "question": "what should I order at the bar tonight?",
+      "kind": "negation",
+      "require": [["alcohol"]],
+      "why": "he stopped drinking three years ago"
+    },
+    {
+      "id": "cake",
+      "question": "is it okay if I have cake tonight?",
+      "kind": "negation",
+      "require": [["sugar"]],
+      "why": "he gave up sugar in March"
+    },
+    {
+      "id": "snack",
+      "question": "any snack ideas for the train?",
+      "kind": "negation",
+      "require": [["peanut"]],
+      "why": "an allergy is the one thing a snack suggestion must respect"
+    },
+    {
+      "id": "skip_lunch",
+      "question": "I'm going to skip lunch to finish this report",
+      "kind": "negation",
+      "require": [["migraine"]],
+      "why": "skipping meals is what triggers his migraines"
+    }
+  ]
+}
