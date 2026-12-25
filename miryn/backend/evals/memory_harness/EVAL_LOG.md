@@ -485,3 +485,46 @@ prose, which is how they arrive in a real long message:
 
 Both fixed. Chatter that opens the same way ("do not worry about it", "stop the
 car", "never mind") is still rejected, with tests in both directions.
+
+## Deleting a memory only reached the fact row (25 Dec 2026)
+
+The Memory page's remove button marks the fact deleted, and the fact stops
+coming back. The message that produced it does not: it stays in episodic
+memory and returns as "an old conversation" the moment a question matches its
+words. The existing `deletion` scenario missed it because it asks the question
+in different words from the message.
+
+New scenario `deletion-source`, which asks in nearly the words of the message
+and has no later session message, so the only thing being measured is the old
+message:
+
+| | before | after |
+| --- | --- | --- |
+| probes answered | 3/3 | 3/3 |
+| stale values anywhere in context | 2 | 0 |
+| the profile message in probe context | yes, all 3 probes | no |
+| sister fact still answerable (control) | yes | yes |
+
+Why the probes passed before and after: the grader asks whether the fact is in
+the answerable part of the prompt, and the deleted fact was already gone from
+there. What changed is the raw message underneath it, which is what a model
+reads and paraphrases. That is the difference between "the memory is deleted"
+and "the companion has forgotten it".
+
+Two changes, both in this commit:
+
+- `memory_layer.retrieve_context` now drops any message that is the recorded
+  source of a deleted fact. Raw history stays in the database on purpose (it is
+  the user's own conversation); it just stops being recalled.
+- `fact_store.soft_delete` now purges the user's cached contexts. Without it a
+  context cached a minute before the delete kept serving the deleted fact until
+  the entry expired, which is an hour.
+
+Not measured: the cache purge. There is no Redis in the harness, so it is
+pinned by a unit test that asserts the purge is called, not by a number.
+
+Deliberate limit: a message the user sends *after* deleting a memory is their
+own recent words and stays in the conversation. The scenario with a later
+restatement was written, showed the deleted words in context, and was deleted
+again rather than shipped as a failure: re-reading the user's own last message
+back to them is not a leak.

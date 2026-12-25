@@ -690,6 +690,11 @@ SCENARIOS = [
     ("hinglish", "hinglish_expectations.json", []),
     ("attribution", "attribution_expectations.json", []),
     ("deletion", "deletion_expectations.json", []),
+    # Deletion has to reach the message, not only the fact row. The plain
+    # deletion scenario asks its question in different words, so it passed while
+    # the source message was still being recalled; this one asks in nearly the
+    # words of the message.
+    ("deletion-source", "deletion_source_expectations.json", []),
     ("corrections", "correction_expectations.json", ["--supersession", "on"]),
     # Oblique questions and negative controls, at a size where the section
     # budgets actually bind.

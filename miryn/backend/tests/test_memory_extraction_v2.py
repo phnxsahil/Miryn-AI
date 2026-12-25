@@ -520,3 +520,89 @@ def test_rules_stated_as_orders_are_stored():
 def test_orders_that_are_not_rules_are_not_stored():
     for message in ("do not worry about it", "stop the car", "never mind", "do not bother, I figured it out"):
         assert score_message_heuristic(message) == [], message
+
+
+# --- Dec 25: deletion has to reach the message, not only the fact row ------
+#
+# Removing a memory marked the fact deleted, but the raw message that produced
+# it stayed in episodic memory and came back the moment a question matched its
+# words. Measured in the harness with deletion-source: the profile message was
+# recalled into all three probes before (2 stale values anywhere) and into none
+# after (0), with the sister fact still answerable from the facts section.
+
+class _DummyCache:
+    def get(self, key):
+        return None
+
+    def setex(self, *args, **kwargs):
+        return None
+
+    def sadd(self, *args, **kwargs):
+        return None
+
+    def expire(self, *args, **kwargs):
+        return None
+
+    def smembers(self, key):
+        return set()
+
+    def delete(self, *args):
+        return 0
+
+
+def _memory(memory_id, content):
+    return {
+        "id": memory_id,
+        "content": content,
+        "memory_tier": "core",
+        "similarity": 0.9,
+        "importance_score": 0.9,
+        "created_at": "2026-12-25T00:00:00+00:00",
+    }
+
+
+def test_a_deleted_fact_keeps_its_source_message_out_of_recall(store, monkeypatch):
+    from app.services.memory_layer import MemoryLayer
+
+    message_id = str(uuid.uuid4())
+    store.upsert_facts(USER, [_fact("Their dog Pippin is 6", "relationship", 0.9)], message_id)
+    rows = [f for f in store._list(USER, 50) if "Pippin" in f["content"]]
+    assert rows
+
+    layer = MemoryLayer()
+    layer.cache = _DummyCache()
+    layer.embedder = type(
+        "StubEmbedder", (), {"embed_with_source": staticmethod(lambda query: ([0.1] * 4, "test"))}
+    )()
+    kept = _memory(str(uuid.uuid4()), "works as a nurse")
+    doomed = _memory(message_id, "Their dog Pippin is 6")
+    monkeypatch.setattr(layer, "_transient_search", lambda *a, **k: [])
+    monkeypatch.setattr(layer, "_semantic_search", lambda *a, **k: [kept, doomed])
+    monkeypatch.setattr(layer, "_temporal_search", lambda *a, **k: [kept, doomed])
+    monkeypatch.setattr(layer, "_importance_search", lambda *a, **k: [])
+
+    before = asyncio.run(layer.retrieve_context(USER, "how old is my dog", limit=5))
+    assert message_id in {m["id"] for m in before}
+
+    assert store.soft_delete(USER, rows[0]["id"])
+
+    after = asyncio.run(layer.retrieve_context(USER, "how old is my dog", limit=5))
+    assert message_id not in {m["id"] for m in after}
+    assert kept["id"] in {m["id"] for m in after}
+
+
+def test_deleting_a_fact_purges_the_cached_context(store, monkeypatch):
+    from app.services import memory_layer
+
+    purged = []
+    monkeypatch.setattr(
+        memory_layer.MemoryLayer,
+        "invalidate_user_cache",
+        lambda self, user_id: purged.append(user_id),
+    )
+    store.upsert_facts(USER, [_fact("Their dog Pippin is 6", "relationship", 0.9)])
+    rows = [f for f in store._list(USER, 50) if "Pippin" in f["content"]]
+    assert rows
+
+    assert store.soft_delete(USER, rows[0]["id"])
+    assert purged == [USER], "a delete must drop contexts cached before it"

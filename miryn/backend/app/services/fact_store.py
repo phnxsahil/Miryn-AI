@@ -1065,6 +1065,14 @@ class FactStore:
                     )
             except Exception:
                 logger.warning("supersession audit cleanup failed for fact %s", fact_id)
+            # A context cached before the delete would keep serving the deleted
+            # fact for up to an hour. The delete is the later event, so it wins.
+            try:
+                from app.services.memory_layer import MemoryLayer
+
+                MemoryLayer().invalidate_user_cache(user_id)
+            except Exception:
+                logger.debug("memory cache invalidation skipped after delete")
         return deleted
 
     def link_explicit_corrections(

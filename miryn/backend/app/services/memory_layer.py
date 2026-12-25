@@ -249,6 +249,18 @@ class MemoryLayer:
         else:
             scored = important_results
 
+        # Deleting a memory has to reach the message it came from. The fact row
+        # is gone, but the raw message is still in history and comes back as "an
+        # old conversation" the moment a question matches its words. Keeping raw
+        # history is deliberate; recalling it is not. So the source message of a
+        # deleted fact is kept in the database and left out of the prompt.
+        suppressed = self._deleted_source_ids(user_id, sql_session)
+        if suppressed:
+            transient_results = [
+                m for m in transient_results if str(m.get("id") or "") not in suppressed
+            ]
+            scored = [m for m in scored if str(m.get("id") or "") not in suppressed]
+
         def _json_safe(obj):
             """
             Produce a JSON-safe string representation of an object.
@@ -284,6 +296,36 @@ class MemoryLayer:
         except Exception:
             self.logger.debug("Failed to cache context for user %s", user_id)
         return combined[:limit]
+
+    def _deleted_source_ids(self, user_id: str, sql_session: Any | None = None) -> set[str]:
+        """Message ids whose facts the user has deleted.
+
+        A deletion is recorded on the fact, not on the message, because the raw
+        history is kept on purpose. This is the read that turns that record into
+        "do not recall this message". Best effort: a database without the column,
+        or a failed read, must not take recall down with it.
+        """
+        if not has_sql():
+            return set()
+        query = text(
+            """
+            SELECT DISTINCT source_message_id
+            FROM memory_facts
+            WHERE user_id = :user_id
+              AND status = 'deleted'
+              AND source_message_id IS NOT NULL
+            """
+        )
+        try:
+            if sql_session is not None:
+                rows = sql_session.execute(query, {"user_id": user_id}).all()
+            else:
+                with get_sql_session() as session:
+                    rows = session.execute(query, {"user_id": user_id}).all()
+            return {str(row[0]) for row in rows if row[0]}
+        except Exception:
+            self.logger.debug("deleted source messages unavailable for user %s", user_id)
+            return set()
 
     def _semantic_search(
         self,
@@ -817,6 +859,15 @@ class MemoryLayer:
             str: Redis key in the form "session:index:{user_id}".
         """
         return f"session:index:{user_id}"
+
+    def invalidate_user_cache(self, user_id: str) -> None:
+        """Drop a user's cached contexts.
+
+        Public so a deletion somewhere else (the Memory page) can clear what an
+        earlier retrieval cached. Without it, a memory deleted at 10:00 keeps
+        being served from a context cached at 09:59 until the entry expires.
+        """
+        self._invalidate_cache(user_id)
 
     def _invalidate_cache(self, user_id: str) -> None:
         """
