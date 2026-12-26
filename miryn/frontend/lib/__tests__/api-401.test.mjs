@@ -133,3 +133,93 @@ test("authenticated endpoint 401 with failing refresh clears session", async () 
   assert.equal(localStorageStub.getItem("miryn_refresh_token"), null);
   assert.ok(fetchCalls.some((c) => c.url.includes("/auth/refresh")), "refresh was attempted for non-credential endpoint");
 });
+
+function setTestSession() {
+  api.setSession({ access_token: "test-access", refresh_token: "test-refresh" });
+}
+
+function checkSession() {
+  assert.equal(localStorageStub.getItem("miryn_token"), "test-access");
+  assert.equal(localStorageStub.getItem("miryn_refresh_token"), "test-refresh");
+}
+
+test("429 JSON and HTML result in rate-limit messages and keep the session", async () => {
+  setTestSession();
+  for (const contentType of ["application/json", "text/html"]) {
+    fetchCalls.response = new Response(contentType === "text/html" ? "<html>busy</html>" : '{"detail":"limited"}', {
+      status: 429, headers: { "Content-Type": contentType, "Retry-After": "60" },
+    });
+    await assert.rejects(() => api.getMemory(), (err) => {
+      assert.equal(err.kind, "rate_limit");
+      assert.equal(err.status, 429);
+      assert.equal(err.retryAfterMs, 60000);
+      assert.match(err.message, /60 seconds/);
+      return true;
+    });
+    checkSession();
+  }
+  assert.equal(fetchCalls.length, 2);
+});
+
+test("Cloudflare challenge on an event or chat stream does not refresh or clear tokens", async () => {
+  setTestSession();
+  for (const stream of [() => api.chatEvents(), () => api.streamMessage("fictional test")]) {
+    fetchCalls.response = new Response("<html>challenge</html>", {
+      status: 403, headers: { "Content-Type": "text/html", "cf-mitigated": "challenge" },
+    });
+    await assert.rejects(() => stream().next(), (err) => {
+      assert.equal(err.kind, "challenge");
+      assert.equal(err.retryAfterMs, 30000);
+      assert.doesNotMatch(err.message, /Session expired/);
+      return true;
+    });
+    checkSession();
+  }
+  assert.equal(fetchCalls.length, 2);
+});
+
+test("403 without challenge header is not token expiry", async () => {
+  setTestSession();
+  fetchCalls.response = new Response('{"detail":"Forbidden"}', { status: 403 });
+  await assert.rejects(() => api.chatEvents().next(), { kind: "forbidden" });
+  checkSession();
+  assert.equal(fetchCalls.length, 1);
+});
+
+test("temporary failure during refresh preserves tokens and retry guidance", async () => {
+  setTestSession();
+  globalThis.fetch = async (url) => {
+    fetchCalls.push({ url: String(url) });
+    return String(url).endsWith("/auth/refresh")
+      ? new Response("<html>unavailable</html>", { status: 503, headers: { "Retry-After": "20" } })
+      : new Response('{"detail":"expired"}', { status: 401 });
+  };
+  await assert.rejects(() => api.listConversations(), { kind: "unavailable", retryAfterMs: 20000 });
+  checkSession();
+  assert.equal(fetchCalls.length, 2);
+});
+
+test("stream retry after successful refresh may fail without clearing the new session", async () => {
+  setTestSession();
+  let calls = 0;
+  globalThis.fetch = async (url) => {
+    calls++;
+    if (String(url).endsWith("/auth/refresh")) return Response.json({ access_token: "new-access", refresh_token: "new-refresh" });
+    if (calls === 1) return new Response('{"detail":"expired"}', { status: 401 });
+    return new Response("<html>busy</html>", { status: 429 });
+  };
+  await assert.rejects(() => api.streamMessage("fictional test").next(), { kind: "rate_limit" });
+  assert.equal(localStorageStub.getItem("miryn_token"), "new-access");
+  assert.equal(localStorageStub.getItem("miryn_refresh_token"), "new-refresh");
+  assert.equal(calls, 3);
+});
+
+test("HTTP-date Retry-After is honored", async () => {
+  setTestSession();
+  fetchCalls.response = new Response(null, { status: 503, headers: { "Retry-After": new Date(Date.now() + 60000).toUTCString() } });
+  await assert.rejects(() => api.getMemory(), (err) => {
+    assert.equal(err.kind, "unavailable");
+    assert.ok(err.retryAfterMs > 58000 && err.retryAfterMs <= 60000);
+    return true;
+  });
+});
