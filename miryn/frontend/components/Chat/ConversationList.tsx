@@ -5,7 +5,9 @@ import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { MoreVertical, Pin, Pencil, Trash2, CheckCircle2 } from "lucide-react";
 import { AnimatePresence } from "framer-motion";
-import { api } from "@/lib/api";
+import { api, isTransientApiError } from "@/lib/api";
+import { getErrorMessage } from "@/lib/utils";
+import RetryAction from "@/components/ui/RetryAction";
 import type { Conversation } from "@/lib/types";
 
 type MenuState = { id: string; top: number; right: number } | null;
@@ -13,7 +15,9 @@ type MenuState = { id: string; top: number; right: number } | null;
 export default function ConversationList({ onItemClick }: { onItemClick?: () => void }) {
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [loading, setLoading] = useState(true);
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<unknown>(null);
+  const [hasLoaded, setHasLoaded] = useState(false);
+  const loadVersion = useRef(0);
   const [menu, setMenu] = useState<MenuState>(null);
   const [confirmDelete, setConfirmDelete] = useState<string | null>(null);
   const [confirmClearAll, setConfirmClearAll] = useState(false);
@@ -24,22 +28,37 @@ export default function ConversationList({ onItemClick }: { onItemClick?: () => 
   const menuRef = useRef<HTMLDivElement | null>(null);
 
   const loadConversations = () => {
+    const version = ++loadVersion.current;
     api.loadToken();
     setLoading(true);
+    setMenu(null);
+    setConfirmDelete(null);
+    setConfirmClearAll(false);
     api.listConversations()
       .then((convos) => {
+        if (version !== loadVersion.current) return;
         setConversations(convos || []);
-        setError(false);
+        setHasLoaded(true);
+        setError(null);
       })
-      .catch(() => {
-        setConversations([]);
-        setError(true);
+      .catch((cause) => {
+        if (version !== loadVersion.current) return;
+        if (!isTransientApiError(cause)) {
+          setConversations([]);
+          setHasLoaded(false);
+        }
+        setError(cause);
       })
-      .finally(() => setLoading(false));
+      .finally(() => { if (version === loadVersion.current) setLoading(false); });
   };
 
   useEffect(() => {
     loadConversations();
+    return () => {
+      // Invalidate any in-flight load, including a retry started after mount.
+      // eslint-disable-next-line react-hooks/exhaustive-deps
+      loadVersion.current++;
+    };
   }, [pathname, activeId]);
 
   useEffect(() => {
@@ -156,6 +175,7 @@ export default function ConversationList({ onItemClick }: { onItemClick?: () => 
         <button
           type="button"
           aria-label={`Options for ${conversation.title || "New chat"}`}
+          disabled={loading || Boolean(error)}
           onClick={(event) => {
             event.preventDefault();
             event.stopPropagation();
@@ -174,7 +194,7 @@ export default function ConversationList({ onItemClick }: { onItemClick?: () => 
     );
   };
 
-  if (loading) {
+  if (loading && !hasLoaded) {
     return (
       <div className="space-y-2 px-3 py-2">
         {[1, 2, 3, 4].map((i) => (
@@ -184,28 +204,29 @@ export default function ConversationList({ onItemClick }: { onItemClick?: () => 
     );
   }
 
-  if (error) {
-    return (
-      <div className="px-3 py-4 text-xs leading-relaxed text-[color:var(--theme-dim)]">
-        <p>Couldn&apos;t load your chats.</p>
-        <button type="button" onClick={loadConversations} className="mt-2 text-[color:var(--theme-text)] hover:underline">
-          Try again
-        </button>
-      </div>
-    );
-  }
+  const loadWarning = error ? (
+    <div role="alert" className="px-3 py-4 text-xs leading-relaxed text-[color:var(--theme-muted)]">
+      <p>{getErrorMessage(error, "Couldn't load your chats.")}</p>
+      {hasLoaded && <p className="mt-1">Showing the last loaded chats. They may be out of date.</p>}
+      <RetryAction error={error} busy={loading} onRetry={loadConversations} className="mt-2 text-[color:var(--theme-text)] underline disabled:opacity-50" />
+    </div>
+  ) : null;
+
+  if (!hasLoaded && error) return loadWarning;
 
   if (conversations.length === 0) {
     return (
       <div className="px-3 py-4 text-xs leading-relaxed text-[color:var(--theme-dim)] flex flex-col items-center justify-center text-center gap-2">
         <CheckCircle2 size={16} className="text-[color:var(--miryn-moss)] opacity-60" />
-        <span>No active threads. Start a new reflection anytime.</span>
+        {loadWarning || <span>No active threads. Start a new reflection anytime.</span>}
       </div>
     );
   }
 
   return (
     <div className="space-y-3 px-2 pb-4 font-ui">
+      {loadWarning}
+      {loading && <span role="status" className="px-3 text-xs text-[color:var(--theme-muted)]">Refreshing chats…</span>}
       {actionError && (
         <div role="alert" className="mx-2 rounded-lg bg-[color:var(--theme-danger-bg)] px-3 py-2 text-xs text-[color:var(--theme-danger-text)]">
           {actionError}
@@ -218,6 +239,7 @@ export default function ConversationList({ onItemClick }: { onItemClick?: () => 
         <button
           type="button"
           onClick={() => setConfirmClearAll(true)}
+          disabled={loading || Boolean(error)}
           className="-my-2 min-h-11 md:min-h-9 px-2 py-2 text-[11px] uppercase tracking-wider text-[color:var(--theme-dim)] hover:text-red-400 transition-colors"
           title="Clear all past chats"
         >

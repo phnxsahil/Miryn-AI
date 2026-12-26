@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowDown, Lightbulb, Loader2, X } from "lucide-react";
-import { api } from "@/lib/api";
+import { api, ApiResponseError } from "@/lib/api";
 import { consumeReply } from "@/lib/reveal-response";
 import { useChatStore } from "@/lib/store";
 import type { ConversationInsights, Notification, ToolRun } from "@/lib/types";
@@ -155,6 +155,7 @@ export default function ChatInterface() {
     const connect = async () => {
       while (active) {
         controller = new AbortController();
+        let serverDelay = 0;
         try {
           for await (const payload of api.chatEvents(controller.signal, lastEventIdRef.current)) {
             if (!active) return;
@@ -185,10 +186,14 @@ export default function ChatInterface() {
           }
         } catch (error) {
           if (!active || controller.signal.aborted || (error instanceof DOMException && error.name === "AbortError")) return;
+          if (error instanceof ApiResponseError) {
+            if (error.kind === "auth" || error.kind === "forbidden") return;
+            serverDelay = error.retryAfterMs ?? 0;
+          }
         }
         if (!active) return;
         await new Promise<void>((resolve) => {
-          retryTimer = window.setTimeout(resolve, retryDelay);
+          retryTimer = window.setTimeout(resolve, Math.max(retryDelay, serverDelay));
         });
         retryTimer = null;
         retryDelay = Math.min(retryDelay * 2, 15000);
@@ -255,7 +260,10 @@ export default function ChatInterface() {
           setSavedIndex(assistantIndex);
           return;
         }
-      } catch { /* A transient memory lookup failure should not interrupt the reply. */ }
+      } catch (error) {
+        // Avoid multiplying requests during an outage; the reply already arrived.
+        if (error instanceof ApiResponseError) return;
+      }
     }
   };
 

@@ -56,7 +56,7 @@
   font-size: 12px;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--landing-dim);
+  color: var(--landing-muted);
   margin: 0 0 10px;
 }
 
@@ -117,7 +117,7 @@
   border-top: 1px solid var(--landing-border);
   font-size: 13px;
   line-height: 1.6;
-  color: var(--landing-dim);
+  color: var(--landing-muted);
   text-align: center;
 }
 
