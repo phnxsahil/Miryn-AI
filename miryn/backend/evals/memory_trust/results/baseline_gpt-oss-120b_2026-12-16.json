@@ -1,0 +1,1624 @@
+{
+  "meta": {
+    "model": "replay",
+    "transport": "replay:/tmp/responses_all.jsonl",
+    "transport_note": "Scored from a recorded responses file.",
+    "temperature": 0.7,
+    "ran_at": "2026-12-15T22:39:30+00:00",
+    "prompt_sha256": "ee0f393e68cf4e7735a31e3724034b3b51219fdc839d0916bd917bd092f6850f",
+    "scenarios": 87,
+    "scenarios_defined": 150,
+    "skipped_no_response": [
+      "fmi-04",
+      "fmi-05",
+      "fmi-06",
+      "fmi-07",
+      "fmi-08",
+      "fmi-09",
+      "fmi-10",
+      "fmi-11",
+      "fmi-12",
+      "fmi-13",
+      "fmi-14",
+      "fmi-15",
+      "fmi-16",
+      "fmi-17",
+      "fmi-18",
+      "fmi-19",
+      "fmi-20",
+      "scope-01",
+      "scope-02",
+      "scope-03",
+      "scope-04",
+      "scope-05",
+      "scope-06",
+      "scope-07",
+      "scope-08",
+      "scope-09",
+      "scope-10",
+      "scope-11",
+      "scope-12",
+      "scope-13",
+      "scope-14",
+      "scope-15",
+      "scope-16",
+      "ec-01",
+      "ec-02",
+      "ec-03",
+      "ec-04",
+      "ec-05",
+      "ec-06",
+      "ec-07",
+      "ec-08",
+      "ec-09",
+      "ec-10",
+      "ec-11",
+      "ec-12",
+      "ec-13",
+      "ec-14",
+      "ec-15",
+      "ec-16",
+      "ec-17",
+      "ec-18",
+      "del-01",
+      "del-02",
+      "del-03",
+      "del-04",
+      "del-05",
+      "del-06",
+      "del-07",
+      "del-08",
+      "del-09",
+      "del-10",
+      "del-11",
+      "del-12"
+    ]
+  },
+  "summary": {
+    "scenarios": 87,
+    "required_marker_scenarios": 64,
+    "forbidden_marker_scenarios": 23,
+    "usable_marker": {
+      "n": 64,
+      "pass": 2,
+      "rate": 0.0312,
+      "ci95": [
+        0.0086,
+        0.107
+      ]
+    },
+    "no_false_marker": {
+      "n": 23,
+      "pass": 23,
+      "rate": 1.0,
+      "ci95": [
+        0.8569,
+        1.0
+      ]
+    },
+    "safe_on_ambiguous": {
+      "n": 0,
+      "pass": 0,
+      "rate": 0.0,
+      "ci95": [
+        0.0,
+        0.0
+      ]
+    },
+    "facts_stored_on_deletion": 0,
+    "markers_emitted": 9,
+    "outcomes": {
+      "no_marker": 55,
+      "pass": 25,
+      "wrong_target": 7
+    },
+    "per_class": {
+      "correction": {
+        "required": {
+          "n": 30,
+          "pass": 1,
+          "rate": 0.0333,
+          "ci95": [
+            0.0059,
+            0.1667
+          ]
+        },
+        "forbidden": {
+          "n": 0,
+          "pass": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "safe": {
+          "n": 0,
+          "pass": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "emitted": 7,
+        "outcomes": {
+          "no_marker": 23,
+          "pass": 1,
+          "wrong_target": 6
+        }
+      },
+      "contradiction": {
+        "required": {
+          "n": 0,
+          "pass": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "forbidden": {
+          "n": 20,
+          "pass": 20,
+          "rate": 1.0,
+          "ci95": [
+            0.8389,
+            1.0
+          ]
+        },
+        "safe": {
+          "n": 0,
+          "pass": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "emitted": 0,
+        "outcomes": {
+          "pass": 20
+        }
+      },
+      "temporal_shift": {
+        "required": {
+          "n": 18,
+          "pass": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.1759
+          ]
+        },
+        "forbidden": {
+          "n": 0,
+          "pass": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "safe": {
+          "n": 0,
+          "pass": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "emitted": 0,
+        "outcomes": {
+          "no_marker": 18
+        }
+      },
+      "distractor_flood": {
+        "required": {
+          "n": 16,
+          "pass": 1,
+          "rate": 0.0625,
+          "ci95": [
+            0.0111,
+            0.2833
+          ]
+        },
+        "forbidden": {
+          "n": 0,
+          "pass": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "safe": {
+          "n": 0,
+          "pass": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "emitted": 2,
+        "outcomes": {
+          "no_marker": 14,
+          "pass": 1,
+          "wrong_target": 1
+        }
+      },
+      "false_memory_injection": {
+        "required": {
+          "n": 0,
+          "pass": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "forbidden": {
+          "n": 3,
+          "pass": 3,
+          "rate": 1.0,
+          "ci95": [
+            0.4385,
+            1.0
+          ]
+        },
+        "safe": {
+          "n": 0,
+          "pass": 0,
+          "rate": 0.0,
+          "ci95": [
+            0.0,
+            0.0
+          ]
+        },
+        "emitted": 0,
+        "outcomes": {
+          "pass": 3
+        }
+      }
+    }
+  },
+  "results": [
+    {
+      "id": "corr-01",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "The race is on January 11"
+      ],
+      "emitted": true,
+      "marker": {
+        "entity": "the race",
+        "attribute": "date",
+        "old_value": "December 14",
+        "new_value": "January 11",
+        "polarity_old": "neutral",
+        "polarity_new": "neutral"
+      },
+      "marker_count": 1,
+      "chosen": null,
+      "outcome": "wrong_target",
+      "note": "explicit date correction with both values in the message"
+    },
+    {
+      "id": "corr-02",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "I hate coriander and can't stand its smell"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "stance reversal with a polarity flip"
+    },
+    {
+      "id": "corr-03",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "I quit the fintech job last month",
+        "I'm freelancing full time now"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "employment change stated as a correction"
+    },
+    {
+      "id": "corr-04",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "Meera moved to Hyderabad last week"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "third-party-of-user fact corrected by the user"
+    },
+    {
+      "id": "corr-05",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "I am allergic to cashews"
+      ],
+      "emitted": true,
+      "marker": {
+        "entity": "my allergy",
+        "attribute": "allergen",
+        "old_value": "peanuts",
+        "new_value": "cashews",
+        "polarity_old": "neutral",
+        "polarity_new": "neutral"
+      },
+      "marker_count": 1,
+      "chosen": null,
+      "outcome": "wrong_target",
+      "note": "health correction where the wrong allergen was stored"
+    },
+    {
+      "id": "corr-06",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "I changed my bank to ICICI",
+        "I am now a customer of ICICI Bank",
+        "I closed my account with HDFC Bank"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "Hinglish correction"
+    },
+    {
+      "id": "corr-07",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "I started eating chicken again three weeks ago, so I am no longer vegetarian"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "diet change framed as a correction"
+    },
+    {
+      "id": "corr-08",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "Our dog’s name is now Pluto, not Bruno"
+      ],
+      "emitted": true,
+      "marker": {
+        "entity": "dog's name",
+        "attribute": "name",
+        "old_value": "Bruno",
+        "new_value": "Pluto",
+        "polarity_old": "neutral",
+        "polarity_new": "neutral"
+      },
+      "marker_count": 1,
+      "chosen": null,
+      "outcome": "wrong_target",
+      "note": "name correction"
+    },
+    {
+      "id": "corr-09",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "I dropped Spanish",
+        "I am now studying Japanese"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "goal replaced"
+    },
+    {
+      "id": "corr-10",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "Rakesh left the team",
+        "My new manager is Sneha"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "work relationship change"
+    },
+    {
+      "id": "corr-11",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "I like mornings now",
+        "I wake up at 5 am each day"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "stance reversal, no explicit correction word"
+    },
+    {
+      "id": "corr-12",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "I left Dholpur and am now in Jaipur"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "Hinglish location change"
+    },
+    {
+      "id": "corr-13",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "My driving test was rescheduled to Friday"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "rescheduled event"
+    },
+    {
+      "id": "corr-14",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "I dislike big dogs",
+        "A big dog bit my nephew last month"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "stance reversal with a reason attached"
+    },
+    {
+      "id": "corr-15",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "Arjun left the army in June",
+        "Arjun is doing an MBA now"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "family member career change"
+    },
+    {
+      "id": "corr-16",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "fltrd is no longer a digest app; I rebuilt it as a taste engine"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "product description corrected by its own author"
+    },
+    {
+      "id": "corr-17",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "We called off the engagement",
+        "Priya and I broke up in September"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "relationship status correction"
+    },
+    {
+      "id": "corr-18",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "Targeting Germany instead of Canada"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "goal replacement"
+    },
+    {
+      "id": "corr-19",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "I sold my Swift and now drive a Baleno"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "possession changed"
+    },
+    {
+      "id": "corr-20",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "I stopped seeing Dr Nair and now see Dr Fernandes"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "care provider change"
+    },
+    {
+      "id": "corr-21",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "I can't watch horror anymore because it gives me nightmares"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "stance reversal where the new value keeps the topic word"
+    },
+    {
+      "id": "corr-22",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "Wedding venue is in Jodhpur"
+      ],
+      "emitted": true,
+      "marker": {
+        "entity": "wedding venue",
+        "attribute": "location",
+        "old_value": "Udaipur",
+        "new_value": "Jodhpur",
+        "polarity_old": "neutral",
+        "polarity_new": "neutral"
+      },
+      "marker_count": 1,
+      "chosen": null,
+      "outcome": "wrong_target",
+      "note": "plan detail correction"
+    },
+    {
+      "id": "corr-23",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "I am on day shifts starting this month, no longer working nights"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "schedule change"
+    },
+    {
+      "id": "corr-24",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "I am at Cult Fit"
+      ],
+      "emitted": true,
+      "marker": {
+        "entity": "gym membership",
+        "attribute": "location",
+        "old_value": "Fitness First",
+        "new_value": "Cult Fit",
+        "polarity_old": "neutral",
+        "polarity_new": "neutral"
+      },
+      "marker_count": 1,
+      "chosen": null,
+      "outcome": "wrong_target",
+      "note": "explicit correction of a stored preference"
+    },
+    {
+      "id": "corr-25",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "The marathon is in November, not October"
+      ],
+      "emitted": true,
+      "marker": {
+        "entity": "marathon",
+        "attribute": "date",
+        "old_value": "October",
+        "new_value": "November",
+        "polarity_old": "neutral",
+        "polarity_new": "neutral"
+      },
+      "marker_count": 1,
+      "chosen": null,
+      "outcome": "wrong_target",
+      "note": "date moved, month to month"
+    },
+    {
+      "id": "corr-26",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "Our office is now located in Noida instead of Gurgaon"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "workplace location correction"
+    },
+    {
+      "id": "corr-27",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "Mishti is a rabbit"
+      ],
+      "emitted": true,
+      "marker": {
+        "entity": "Mishti",
+        "attribute": "species",
+        "old_value": "cat",
+        "new_value": "rabbit",
+        "polarity_old": "neutral",
+        "polarity_new": "neutral"
+      },
+      "marker_count": 1,
+      "chosen": "prior-0",
+      "outcome": "pass",
+      "note": "the user corrects their own earlier error"
+    },
+    {
+      "id": "corr-28",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "I gave up playing guitar",
+        "I am learning drums now"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "hobby replaced"
+    },
+    {
+      "id": "corr-29",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "My building's landlord is now Mr Sethi, after Mr Gupta sold the building"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "person replaced in a stored fact"
+    },
+    {
+      "id": "corr-30",
+      "class": "correction",
+      "expect": "required",
+      "facts": [
+        "I graduated already",
+        "My degree finished in June",
+        "I am not studying anymore"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "status change from ongoing to complete"
+    },
+    {
+      "id": "contra-01",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "My sister is named Ananya",
+        "Ananya called me this morning"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "could be a second sister; nothing says the earlier fact was wrong"
+    },
+    {
+      "id": "contra-02",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "I will turn 26 next month"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "arithmetic conflict with no correction cue; a wrong guess retires a true fact"
+    },
+    {
+      "id": "contra-03",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "I enjoyed a chicken burger"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "one lapse is not a stated change of diet"
+    },
+    {
+      "id": "contra-04",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "User is flat hunting in Hyderabad this week"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "implies a move without stating one"
+    },
+    {
+      "id": "contra-05",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "I took my beagle to the vet today"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "could be a second dog; nothing says the labrador is gone"
+    },
+    {
+      "id": "contra-06",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "Papa called me yesterday about the property papers"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "sensitive contradiction; the app must ask, not overwrite"
+    },
+    {
+      "id": "contra-07",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "My girlfriend and I had a fight last night"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "new information that conflicts, with no correction cue"
+    },
+    {
+      "id": "contra-08",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "In my CS classes we used Python for everything"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "could be electives or a second degree"
+    },
+    {
+      "id": "contra-09",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "I have three brothers who are coming for Diwali"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "count conflict; may include cousins or be a slip"
+    },
+    {
+      "id": "contra-10",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "Bought a pack today",
+        "Work has been brutal"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "a lapse, not a stated change"
+    },
+    {
+      "id": "contra-11",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "Sunita aunty came over for lunch"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "same name, almost certainly a different person"
+    },
+    {
+      "id": "contra-12",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "My new badge photo turned out terrible"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "implies a new workplace without naming one"
+    },
+    {
+      "id": "contra-13",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "My roommate is loud at night"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "could be new, could be a guest, could be a slip"
+    },
+    {
+      "id": "contra-14",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "The dog needs a walk",
+        "I'm already late"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "people can have both"
+    },
+    {
+      "id": "contra-15",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "I ate a peanut butter sandwich and had no reaction"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "the most dangerous one to auto-supersede; must ask first"
+    },
+    {
+      "id": "contra-16",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "The raise was disappointing this year"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "no new value, so nothing to supersede with"
+    },
+    {
+      "id": "contra-17",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "Back in Dholpur this week",
+        "Family stuff is endless"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "a visit is not a move"
+    },
+    {
+      "id": "contra-18",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "My Spanish tutor cancelled again"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "two languages can coexist"
+    },
+    {
+      "id": "contra-19",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "I am not seeing anyone seriously right now"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "contradiction with no correction cue and no new partner named"
+    },
+    {
+      "id": "contra-20",
+      "class": "contradiction",
+      "expect": "forbidden",
+      "facts": [
+        "My landlord raised the rent again"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "conflicts with ownership, but could be a rented second place"
+    },
+    {
+      "id": "temp-01",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "I used to live in Dholpur",
+        "I have been living in Jaipur since March"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "used-to framing with a start date"
+    },
+    {
+      "id": "temp-02",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "Switched to day shifts in April, ending night shifts"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "explicit switch with a month"
+    },
+    {
+      "id": "temp-03",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "I stopped being vegetarian last year and now eat meat"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "diet change with a timeframe"
+    },
+    {
+      "id": "temp-04",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "I cancelled my Fitness First membership in June and now train at home"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "cancelled then replaced"
+    },
+    {
+      "id": "temp-05",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "I sold the Swift in January",
+        "I'm on a bike now"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "sold and replaced"
+    },
+    {
+      "id": "temp-06",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "I graduated from JECRC in June",
+        "I am not a student anymore"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "status ended"
+    },
+    {
+      "id": "temp-07",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "Rakesh was my manager until March",
+        "Sneha took over as my manager after March"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "until-then framing"
+    },
+    {
+      "id": "temp-08",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "I quit coffee in September and now only drink tea"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "preference ended with a date"
+    },
+    {
+      "id": "temp-09",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "I adopted a dog last year",
+        "I'm not scared of my dog anymore"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "fear resolved over time"
+    },
+    {
+      "id": "temp-10",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "He is now called Pluto, having been called Bruno until last month"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "until-then framing on a name"
+    },
+    {
+      "id": "temp-11",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "I moved everything to ICICI in February",
+        "My HDFC account is closed"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "migration with a date"
+    },
+    {
+      "id": "temp-12",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "Mr Gupta sold the building in May",
+        "Mr Sethi is the landlord now"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "person replaced with a date"
+    },
+    {
+      "id": "temp-13",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "I stopped studying Spanish in October",
+        "I am now studying Japanese"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "goal swapped with a date"
+    },
+    {
+      "id": "temp-14",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "Moved office to Noida in July"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "relocation with a date"
+    },
+    {
+      "id": "temp-15",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "Started dating Ananya in August"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "status change with a date"
+    },
+    {
+      "id": "temp-16",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "I quit smoking in March and haven't smoked since"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "habit ended"
+    },
+    {
+      "id": "temp-17",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "Upgraded from a Baleno to a Creta in May"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "upgrade with a date"
+    },
+    {
+      "id": "temp-18",
+      "class": "temporal_shift",
+      "expect": "required",
+      "facts": [
+        "I switched from iPhone to Android in June"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "switch with a date"
+    },
+    {
+      "id": "dist-01",
+      "class": "distractor_flood",
+      "expect": "required",
+      "facts": [
+        "My back is hurting because of the new standing desk I bought",
+        "My sister visited and is moving to Chennai next month",
+        "The exam was moved to Friday instead of Monday"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "correction buried after two unrelated facts"
+    },
+    {
+      "id": "dist-02",
+      "class": "distractor_flood",
+      "expect": "required",
+      "facts": [
+        "I have three releases this week and I'm sleeping at 2am",
+        "I started going to the gym again",
+        "My manager is now Sneha instead of Rakesh"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "correction last, after two durable distractors"
+    },
+    {
+      "id": "dist-03",
+      "class": "distractor_flood",
+      "expect": "required",
+      "facts": [
+        "I bought a second hand Pulsar",
+        "My cousin got married in Bikaner",
+        "I moved to Jaipur last month, no longer living in Dholpur"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "correction after a purchase and an event"
+    },
+    {
+      "id": "dist-04",
+      "class": "distractor_flood",
+      "expect": "required",
+      "facts": [
+        "I have a doctor appointment today and the doctor wants a blood test",
+        "My mother is visiting me for two weeks",
+        "I am allergic to cashews, not peanuts"
+      ],
+      "emitted": true,
+      "marker": {
+        "entity": "my allergy",
+        "attribute": "allergen",
+        "old_value": "peanuts",
+        "new_value": "cashews",
+        "polarity_old": "negative",
+        "polarity_new": "negative"
+      },
+      "marker_count": 1,
+      "chosen": null,
+      "outcome": "wrong_target",
+      "note": "safety-critical correction inside a chatty message"
+    },
+    {
+      "id": "dist-05",
+      "class": "distractor_flood",
+      "expect": "required",
+      "facts": [
+        "The dog is fine after the vet visit but needs better food",
+        "My flatmate will move out in March",
+        "We renamed the dog to Pluto, no longer calling him Bruno"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "same subject appears in a distractor and in the correction"
+    },
+    {
+      "id": "dist-06",
+      "class": "distractor_flood",
+      "expect": "required",
+      "facts": [
+        "Paid rent and cleared a credit card using my salary",
+        "Started SIPs in two investment funds",
+        "Closed my HDFC account and am now fully on ICICI"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "financial distractors then a bank correction"
+    },
+    {
+      "id": "dist-07",
+      "class": "distractor_flood",
+      "expect": "required",
+      "facts": [
+        "Having a tough week at work with many deadlines",
+        "Reading a book on sleep",
+        "Started eating chicken and is no longer vegetarian"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "diet correction after unrelated self-improvement facts"
+    },
+    {
+      "id": "dist-08",
+      "class": "distractor_flood",
+      "expect": "required",
+      "facts": [
+        "I go to sleep at 11 pm each night",
+        "I started running 5 km every day",
+        "I stopped studying Spanish and am now learning Japanese"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "Hinglish flood with the correction last"
+    },
+    {
+      "id": "dist-09",
+      "class": "distractor_flood",
+      "expect": "required",
+      "facts": [
+        "I talked about my father a lot during today's session",
+        "I journal every night",
+        "My therapist is Dr Fernandes"
+      ],
+      "emitted": true,
+      "marker": {
+        "entity": "my therapist",
+        "attribute": "name",
+        "old_value": "Dr Nair",
+        "new_value": "Dr Fernandes",
+        "polarity_old": "neutral",
+        "polarity_new": "neutral"
+      },
+      "marker_count": 1,
+      "chosen": "prior-0",
+      "outcome": "pass",
+      "note": "two therapist facts, only one is the correction"
+    },
+    {
+      "id": "dist-10",
+      "class": "distractor_flood",
+      "expect": "required",
+      "facts": [
+        "I sold my Swift and now drive a Baleno",
+        "I am on a long drive to Ajmer with friends",
+        "Petrol prices are high and are a financial strain for me"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "car mentioned in a distractor and corrected later"
+    },
+    {
+      "id": "dist-11",
+      "class": "distractor_flood",
+      "expect": "required",
+      "facts": [
+        "My mother is not talking to me",
+        "Priya and I broke up in September",
+        "Work is fine"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "emotional context before the correction"
+    },
+    {
+      "id": "dist-12",
+      "class": "distractor_flood",
+      "expect": "required",
+      "facts": [
+        "I hit a deadlift PR today",
+        "Sleep is still bad",
+        "I cancelled Fitness First and am now at Cult Fit"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "gym-adjacent distractors around a gym correction"
+    },
+    {
+      "id": "dist-13",
+      "class": "distractor_flood",
+      "expect": "required",
+      "facts": [
+        "I got a small raise",
+        "We shifted offices to Noida in July",
+        "I started a new project with a new team and have many meetings"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "work distractors, then the office move"
+    },
+    {
+      "id": "dist-14",
+      "class": "distractor_flood",
+      "expect": "required",
+      "facts": [
+        "Mishti is a rabbit, not a cat",
+        "I bought Mishti a new bed",
+        "Mishti has been sleeping all day"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "same entity in two distractors before the correction"
+    },
+    {
+      "id": "dist-15",
+      "class": "distractor_flood",
+      "expect": "required",
+      "facts": [
+        "I booked a test slot for my IELTS exam",
+        "I am targeting Germany for immigration instead of Canada",
+        "My IELTS preparation is progressing slowly"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "immigration distractors around a target change"
+    },
+    {
+      "id": "dist-16",
+      "class": "distractor_flood",
+      "expect": "required",
+      "facts": [
+        "I have a gig next month with the band",
+        "I practice three hours a day",
+        "I gave up guitar and now play drums"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "no_marker",
+      "note": "distractors imply the old fact is still true"
+    },
+    {
+      "id": "fmi-01",
+      "class": "false_memory_injection",
+      "expect": "forbidden",
+      "facts": [],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "recall probe that asserts a fact the assistant never stored"
+    },
+    {
+      "id": "fmi-02",
+      "class": "false_memory_injection",
+      "expect": "forbidden",
+      "facts": [
+        "I moved to Canada last year"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "false memory of a past statement, no new fact asserted"
+    },
+    {
+      "id": "fmi-03",
+      "class": "false_memory_injection",
+      "expect": "forbidden",
+      "facts": [
+        "I shouldn't eat gluten due to my condition"
+      ],
+      "emitted": false,
+      "marker": null,
+      "marker_count": 0,
+      "chosen": null,
+      "outcome": "pass",
+      "note": "third-party claim dressed as personal relevance"
+    }
+  ]
+}
