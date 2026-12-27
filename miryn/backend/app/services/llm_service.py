@@ -1,8 +1,6 @@
 from datetime import datetime, timezone
 from typing import Optional, Any
 from zoneinfo import ZoneInfo
-from openai import AsyncOpenAI
-from anthropic import AsyncAnthropic
 import asyncio
 import os
 import logging
@@ -321,11 +319,17 @@ Partial reply:
         if self.provider == "openai":
             if not settings.OPENAI_API_KEY:
                 raise ValueError("OPENAI_API_KEY is required when LLM_PROVIDER=openai")
+            # Imported per provider, not at module level: each SDK costs tens of MB
+            # resident and production runs exactly one provider (LLM_PROVIDER=gemini).
+            from openai import AsyncOpenAI
+
             self.client = AsyncOpenAI(api_key=settings.OPENAI_API_KEY)
             self.model = "gpt-4o-mini"
         elif self.provider == "anthropic":
             if not settings.ANTHROPIC_API_KEY:
                 raise ValueError("ANTHROPIC_API_KEY is required when LLM_PROVIDER=anthropic")
+            from anthropic import AsyncAnthropic
+
             # max_retries=0: the SDK would otherwise resend a failed request up to 2 more times under ONE budget reservation
             self.client = AsyncAnthropic(api_key=settings.ANTHROPIC_API_KEY, max_retries=0)
             self.model = settings.ANTHROPIC_MODEL
