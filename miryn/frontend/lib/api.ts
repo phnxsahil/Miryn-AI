@@ -31,6 +31,32 @@ type AuthSession = {
   is_new?: boolean;
 };
 
+export class ApiResponseError extends Error {
+  constructor(
+    message: string,
+    public readonly status: number,
+    public readonly kind: "auth" | "challenge" | "rate_limit" | "unavailable" | "forbidden" | "other",
+    public readonly retryAfterMs: number | null = null,
+  ) {
+    super(message);
+    this.name = "ApiResponseError";
+  }
+}
+
+function parseRetryAfter(value: string | null): number | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  const ms = /^\d+$/.test(trimmed) ? Number(trimmed) * 1000 : Date.parse(trimmed) - Date.now();
+  // setTimeout cannot represent delays beyond its signed 32-bit range.
+  return Number.isFinite(ms) ? Math.min(2_147_483_647, Math.max(0, ms)) : null;
+}
+
+export function isTransientApiError(error: unknown): boolean {
+  return error instanceof ApiResponseError
+    ? ["challenge", "rate_limit", "unavailable"].includes(error.kind)
+    : error instanceof TypeError;
+}
+
 class ApiClient {
   private token: string | null = null;
   private refreshTokenValue: string | null = null;
@@ -131,6 +157,30 @@ class ApiClient {
     }
   }
 
+  private async responseError(res: Response, requestId?: string): Promise<ApiResponseError> {
+    const suffix = requestId ? ` [req ${requestId}]` : "";
+    const retryAfter = parseRetryAfter(res.headers.get("Retry-After"));
+    const wait = retryAfter && retryAfter > 0
+      ? ` Try again in about ${Math.ceil(retryAfter / 1000)} seconds.`
+      : " Please wait a moment before trying again.";
+    if (res.headers.get("cf-mitigated") === "challenge") {
+      return new ApiResponseError("Miryn's connection was blocked by a security check." + wait + suffix, res.status, "challenge", retryAfter ?? 30000);
+    }
+    if (res.status === 429) {
+      return new ApiResponseError("Miryn is receiving too many requests." + wait + suffix, res.status, "rate_limit", retryAfter ?? 30000);
+    }
+    if (res.status >= 500 || res.status === 408) {
+      return new ApiResponseError("Miryn is temporarily unavailable." + wait + suffix, res.status, "unavailable", retryAfter);
+    }
+    if (res.status === 401 && !res.headers.get("Content-Type")?.includes("text/html")) {
+      return new ApiResponseError("Session expired. Please log in again." + suffix, res.status, "auth");
+    }
+    if (res.status === 403 || res.status === 401) {
+      return new ApiResponseError("Miryn could not authorize this request." + suffix, res.status, "forbidden");
+    }
+    return new ApiResponseError(((await this.parseError(res)) || "Request failed.") + suffix, res.status, "other");
+  }
+
   private async request(endpoint: string, options: RequestInit = {}, triedRefresh = false, includeHeaders = false): Promise<unknown> {
     if (!this.token) {
       this.loadToken();
@@ -156,38 +206,29 @@ class ApiClient {
       headers,
     });
 
-    if (!res.ok) {
+    if (!res.ok || res.headers.get("cf-mitigated") === "challenge") {
       const responseRequestId = res.headers.get("X-Request-ID") || requestId;
       // Credential endpoints validate the login itself: a 401 there means the
       // credentials were rejected, not that an existing session expired.
       const isCredentialEndpoint =
         endpoint === "/auth/login" || endpoint === "/auth/signup" || endpoint === "/auth/google";
-      if (
-        res.status === 401 &&
-        !triedRefresh &&
-        !isCredentialEndpoint &&
-        endpoint !== "/auth/refresh" &&
-        this.refreshTokenValue
-      ) {
+      const failure = await this.responseError(res, responseRequestId);
+      if (failure.kind === "auth" && isCredentialEndpoint) {
+        const message = await this.parseError(res);
+        throw new Error(`${message || "Invalid email or password"} [req ${responseRequestId}]`);
+      }
+      if (failure.kind === "auth" && !triedRefresh && endpoint !== "/auth/refresh" && this.refreshTokenValue) {
         try {
           const refreshed = await this.refreshSession();
           this.setSession(refreshed);
-          return this.request(endpoint, options, true, includeHeaders);
-        } catch {
-          this.clearToken();
-          throw new Error(`Session expired. Please log in again. [req ${responseRequestId}]`);
+        } catch (error) {
+          if (error instanceof ApiResponseError && error.kind === "auth") this.clearToken();
+          throw error;
         }
+        return this.request(endpoint, options, true, includeHeaders);
       }
-
-      const message = await this.parseError(res);
-      if (res.status === 401) {
-        if (isCredentialEndpoint) {
-          throw new Error(`${message || "Invalid email or password"} [req ${responseRequestId}]`);
-        }
-        this.clearToken();
-        throw new Error(`Session expired. Please log in again. [req ${responseRequestId}]`);
-      }
-      throw new Error(`${message || "Request failed"} [req ${responseRequestId}]`);
+      if (failure.kind === "auth") this.clearToken();
+      throw failure;
     }
 
     if (res.status === 204) {
@@ -225,9 +266,8 @@ class ApiClient {
       body: JSON.stringify({ refresh_token: this.refreshTokenValue }),
     })
       .then(async (res) => {
-        if (!res.ok) {
-          const message = await this.parseError(res);
-          throw new Error(message || "Session expired");
+        if (!res.ok || res.headers.get("cf-mitigated") === "challenge") {
+          throw await this.responseError(res);
         }
         return res.json() as Promise<AuthSession>;
       })
@@ -251,8 +291,8 @@ class ApiClient {
       const refreshed = await this.refreshSession();
       this.setSession(refreshed);
       return true;
-    } catch {
-      this.clearToken();
+    } catch (error) {
+      if (error instanceof ApiResponseError && error.kind === "auth") this.clearToken();
       return false;
     }
   }
@@ -388,23 +428,22 @@ class ApiClient {
       throw new Error("Could not connect to Miryn. Check your connection and retry.");
     }
 
-    if ((res.status === 401 || res.status === 403) && this.refreshTokenValue && !signal?.aborted) {
+    if (res.status === 401 && res.headers.get("cf-mitigated") !== "challenge"
+        && !res.headers.get("Content-Type")?.includes("text/html") && this.refreshTokenValue && !signal?.aborted) {
       try {
         const refreshed = await this.refreshSession();
         this.setSession(refreshed);
-        res = await send();
-      } catch {
-        this.setSession(null);
-        throw new Error("Session expired. Please log in again.");
+      } catch (error) {
+        if (error instanceof ApiResponseError && error.kind === "auth") this.clearToken();
+        throw error;
       }
+      res = await send();
     }
 
-    if (!res.ok) {
-      if (res.status === 401 || res.status === 403) {
-        this.clearToken();
-        throw new Error("Session expired. Please log in again.");
-      }
-      throw new Error((await this.parseError(res)) || "Message could not be sent.");
+    if (!res.ok || res.headers.get("cf-mitigated") === "challenge") {
+      const failure = await this.responseError(res);
+      if (failure.kind === "auth") this.clearToken();
+      throw failure;
     }
 
     const reader = res.body?.getReader();
@@ -458,23 +497,22 @@ class ApiClient {
       throw new Error("Could not connect to Miryn events.");
     }
 
-    if ((res.status === 401 || res.status === 403) && this.refreshTokenValue && !signal?.aborted) {
+    if (res.status === 401 && res.headers.get("cf-mitigated") !== "challenge"
+        && !res.headers.get("Content-Type")?.includes("text/html") && this.refreshTokenValue && !signal?.aborted) {
       try {
         const refreshed = await this.refreshSession();
         this.setSession(refreshed);
-        res = await send();
-      } catch {
-        this.setSession(null);
-        throw new Error("Session expired. Please log in again.");
+      } catch (error) {
+        if (error instanceof ApiResponseError && error.kind === "auth") this.clearToken();
+        throw error;
       }
+      res = await send();
     }
 
-    if (!res.ok) {
-      if (res.status === 401 || res.status === 403) {
-        this.clearToken();
-        throw new Error("Session expired. Please log in again.");
-      }
-      throw new Error((await this.parseError(res)) || "Event stream unavailable.");
+    if (!res.ok || res.headers.get("cf-mitigated") === "challenge") {
+      const failure = await this.responseError(res);
+      if (failure.kind === "auth") this.clearToken();
+      throw failure;
     }
 
     const reader = res.body?.getReader();

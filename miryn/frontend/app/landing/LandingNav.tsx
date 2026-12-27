@@ -6,11 +6,11 @@ import { useTheme } from "@/components/ThemeProvider";
 import { Sun, Moon } from "lucide-react";
 
 const links = [
-  ["About", "#about"],
-  ["Features", "#features"],
-  ["App", "#app"],
-  ["FAQ's", "#faq"],
-  ["Contact", "#contact"],
+  ["About", "/#about"],
+  ["Features", "/#features"],
+  ["App", "/#app"],
+  ["FAQ's", "/#faq"],
+  ["Contact", "/#contact"],
   ["What's New", "/changelog"],
 ] as const;
 

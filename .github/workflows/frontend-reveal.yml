@@ -19,7 +19,7 @@ jobs:
           cache: npm
           cache-dependency-path: miryn/frontend/package-lock.json
       - run: npm ci
-      - run: npm run verify && npx tsc --noEmit
+      - run: npm run verify && npx tsc --noEmit && npm run test:api-401
       - run: npx playwright install --with-deps chromium
       - name: Mocked UI and reveal tests (no backend or model)
         run: |
@@ -30,4 +30,4 @@ jobs:
             if curl --fail --silent http://localhost:3000/chat > /dev/null; then break; fi
             sleep 1
           done
-          npx playwright test tests/reveal-response.spec.ts tests/paced-chat.spec.ts
+          npx playwright test tests/reveal-response.spec.ts tests/paced-chat.spec.ts tests/recovery-and-nav.spec.ts
