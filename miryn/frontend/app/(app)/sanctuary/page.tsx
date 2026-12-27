@@ -7,17 +7,22 @@ import { Heart, Brain, Zap, Wind, RefreshCw, ChevronRight } from "lucide-react";
 import LoadingState from "@/components/ui/LoadingState";
 import Link from "next/link";
 
-function BreathingExercise({ name, desc, pattern }: { name: string; desc: string; pattern: string }) {
+const phaseLabels = {
+  "4-4-4-4": ["Inhale", "Hold", "Exhale", "Hold"],
+  "4-7-8": ["Inhale", "Hold", "Exhale"],
+  "5-5": ["Inhale", "Exhale"],
+};
+
+function BreathingExercise({ name, desc, pattern }: { name: string; desc: string; pattern: keyof typeof phaseLabels }) {
   const [active, setActive] = useState(false);
   const [phase, setPhase] = useState("Ready");
 
   const start = () => {
     setActive(true);
-    const phases = pattern.split("-").flatMap(p => {
-      const n = parseInt(p);
-      return Array(n).fill(null).map((_, i) => ({ label: p.startsWith("4") && i === 0 ? "Inhale" : p.startsWith("7") ? "Hold" : "Exhale", dur: 1000 }));
-    });
-    // ponytail: naive sequential timing, fine for demo breathing UX
+    const phases = pattern.split("-").map((seconds, index) => ({
+      label: phaseLabels[pattern][index],
+      dur: Number(seconds) * 1000,
+    }));
     let i = 0;
     const run = () => {
       if (i >= phases.length) { setActive(false); setPhase("Ready"); return; }
