@@ -1,6 +1,7 @@
 import asyncio
 import json
 import logging
+from contextlib import nullcontext
 from datetime import datetime, timezone, timedelta
 from uuid import UUID, uuid4
 import redis.asyncio as aioredis
@@ -32,32 +33,76 @@ logger = logging.getLogger(__name__)
 BUSY_REPLY = "I'm a bit busy right now - give me a minute and try again."
 
 
-async def _enforce_message_rate_limit(user_id: str) -> None:
-    from app.config import settings
-    from datetime import datetime
+# Check both windows and reserve atomically. Return the full window's key index
+# (1 for day, 2 for hour), or 0 after reserving both.
+_RESERVE_MESSAGE = """
+if tonumber(redis.call('GET', KEYS[1]) or '0') >= tonumber(ARGV[1]) then return 1 end
+if tonumber(redis.call('GET', KEYS[2]) or '0') >= tonumber(ARGV[2]) then return 2 end
+if redis.call('INCR', KEYS[1]) == 1 then redis.call('EXPIRE', KEYS[1], 86400) end
+if redis.call('INCR', KEYS[2]) == 1 then redis.call('EXPIRE', KEYS[2], 3600) end
+return 0
+"""
 
-    day_key = f'msg_day:{user_id}:{datetime.utcnow().strftime("%Y%m%d")}'
-    hour_key = f'msg_hour:{user_id}:{datetime.utcnow().strftime("%Y%m%d%H")}'
+# DECR alone would recreate an expired key with a negative count and no TTL.
+_RELEASE_MESSAGE = """
+for _, key in ipairs(KEYS) do
+    if tonumber(redis.call('GET', key) or '0') > 0 then redis.call('DECR', key) end
+end
+return 0
+"""
 
+
+class _MessageReservation:
+    """Only an outstanding reservation has keys. Commit and release are final."""
+
+    def __init__(self, keys: tuple[str, str] | None):
+        self.keys = keys
+
+    def commit(self) -> None:
+        # The increment already happened. No further writes are needed.
+        self.keys = None
+
+    async def release(self) -> None:
+        if self.keys is None:
+            return
+        keys, self.keys = self.keys, None
+        try:
+            await asyncio.shield(asyncio.to_thread(redis_client.eval, _RELEASE_MESSAGE, 2, *keys))
+        except Exception:
+            logger.warning("Could not release chat quota", exc_info=True)
+
+
+async def _enforce_message_rate_limit(user_id: str) -> tuple[str, str] | None:
+    now = datetime.now(timezone.utc)
+    keys = (f"msg_day:{user_id}:{now:%Y%m%d}", f"msg_hour:{user_id}:{now:%Y%m%d%H}")
+
+    def reserve():
+        try:
+            return redis_client.eval(
+                _RESERVE_MESSAGE, 2, *keys, settings.MAX_MESSAGES_PER_DAY, settings.MAX_MESSAGES_PER_HOUR
+            )
+        except Exception:
+            # Fail open if Redis is down. Never refund an unconfirmed reservation.
+            logger.warning("Rate limit check failed", exc_info=True)
+            return None
+
+    pending = asyncio.create_task(asyncio.to_thread(reserve))
     try:
-        def _check():
-            day_count = int(redis_client.incr(day_key))
-            if day_count == 1: redis_client.expire(day_key, 86400)
-            hour_count = int(redis_client.incr(hour_key))
-            if hour_count == 1: redis_client.expire(hour_key, 3600)
-            return day_count, hour_count
+        limit = await asyncio.shield(pending)
+    except asyncio.CancelledError:
+        # Cancelling the waiter cannot stop a Redis write in the worker thread.
+        async def undo_if_reserved():
+            if (await pending) == 0:
+                await _MessageReservation(keys).release()
 
-        day_count, hour_count = await asyncio.to_thread(_check)
-
-        if day_count > settings.MAX_MESSAGES_PER_DAY:
-            raise HTTPException(429, 'Daily message limit reached. Resets at midnight.')
-        if hour_count > settings.MAX_MESSAGES_PER_HOUR:
-            raise HTTPException(429, 'Hourly message limit reached. Try again soon.')
-    except HTTPException:
+        await asyncio.shield(undo_if_reserved())
         raise
-    except Exception as e:
-        # Fail open if Redis is down
-        logger.warning(f"Rate limit check failed: {e}")
+
+    if limit == 1:
+        raise HTTPException(429, "Daily message limit reached. Resets at midnight.")
+    if limit == 2:
+        raise HTTPException(429, "Hourly message limit reached. Try again soon.")
+    return keys if limit == 0 else None
 
 
 def _sanitize_error(exc: Exception) -> str:
@@ -360,12 +405,12 @@ async def send_message(request: ChatRequest, user_id: str = Depends(get_current_
     if conversation_id:
         _validate_conversation_owner(conversation_id, user_id)
 
-    await _enforce_message_rate_limit(user_id)
-
-    if has_sql():
+    reservation = _MessageReservation(await _enforce_message_rate_limit(user_id))
+    try:
+        use_sql = has_sql()
         if not conversation_id:
             conversation_id = _create_conversation_with_fallback(user_id, make_conversation_title(request.message))
-        with get_sql_session() as session:
+        with get_sql_session() if use_sql else nullcontext() as session:
             try:
                 result = await orchestrator.handle_message(
                     user_id=user_id,
@@ -376,30 +421,34 @@ async def send_message(request: ChatRequest, user_id: str = Depends(get_current_
                 )
             except Exception:
                 logger.exception("Chat request failed")
-                result = {"response": "Fallback response."}
+                result = {"response": "Fallback response.", "generation_failed": True}
 
             _touch_conversation_updated_at(conversation_id, sql_session=session)
-    else:
-        if not conversation_id:
-            conversation_id = _create_conversation_with_fallback(user_id, make_conversation_title(request.message))
-        try:
-            result = await orchestrator.handle_message(
-                user_id=user_id,
-                message=request.message,
-                conversation_id=conversation_id,
-                idempotency_key=idempotency_key,
-            )
-        except Exception:
-            logger.exception("Chat request failed on non-SQL path")
-            result = {"response": "Fallback response."}
-        _touch_conversation_updated_at(conversation_id)
 
-    return ChatResponse(
-        response=result.get("response", ""),
-        conversation_id=conversation_id,
-        insights=result.get("insights"),
-        conflicts=result.get("conflicts"),
-    )
+        reply = ChatResponse(
+            response=result.get("response") or "",
+            conversation_id=conversation_id,
+            insights=result.get("insights"),
+            conflicts=result.get("conflicts"),
+        )
+        if reply.response.strip() and not result.get("generation_failed"):
+            reservation.commit()
+        return reply
+    finally:
+        await reservation.release()
+
+
+class _ChatStream(StreamingResponse):
+    def __init__(self, events, reservation: _MessageReservation):
+        super().__init__(events, media_type="text/event-stream")
+        self.reservation = reservation
+
+    async def __call__(self, scope, receive, send):
+        try:
+            await super().__call__(scope, receive, send)
+        finally:
+            # A cancelled header write can skip both the generator and background tasks.
+            await self.reservation.release()
 
 
 @router.post("/stream")
@@ -408,8 +457,17 @@ async def stream_message(request: ChatRequest, user_id: str = Depends(get_curren
     if conversation_id:
         _validate_conversation_owner(conversation_id, user_id)
 
-    await _enforce_message_rate_limit(user_id)
+    reservation = _MessageReservation(await _enforce_message_rate_limit(user_id))
+    try:
+        return await _prepare_chat_stream(request, user_id, reservation)
+    except BaseException:
+        # Preparation failed or was cancelled before the stream took ownership.
+        await reservation.release()
+        raise
 
+
+async def _prepare_chat_stream(request: ChatRequest, user_id: str, reservation: _MessageReservation):
+    conversation_id = request.conversation_id
     identity = {}
     memories: list[dict] = []
     prepared_with_sql = False
@@ -448,15 +506,24 @@ async def stream_message(request: ChatRequest, user_id: str = Depends(get_curren
     async def event_generator():
         chunks: list[str] = []
         try:
-            async for chunk in orchestrator.llm.stream_chat(
-                context={"identity": identity, "memories": memories, "patterns": {}, "known_facts": known_facts, "recent_turns": recent_turns},
-                user_message=request.message,
-                identity=identity,
-            ):
-                if not chunk:
-                    continue
-                chunks.append(chunk)
-                yield f"data: {json.dumps({'chunk': chunk})}\n\n"
+            try:
+                async for chunk in orchestrator.llm.stream_chat(
+                    context={"identity": identity, "memories": memories, "patterns": {}, "known_facts": known_facts, "recent_turns": recent_turns},
+                    user_message=request.message,
+                    identity=identity,
+                ):
+                    if not chunk:
+                        continue
+                    event = f"data: {json.dumps({'chunk': chunk})}\n\n"
+                    chunks.append(chunk)
+                    if chunk.strip():
+                        # Commit BEFORE yielding. A disconnect or error after the
+                        # first reply token must never refund a partial answer.
+                        reservation.commit()
+                    yield event
+            finally:
+                # A busy notice, error event or empty stream is not a reply.
+                await reservation.release()
         except QuotaExhausted:
             logger.info("Gemini quota exhausted for user %s; returning busy reply", user_id)
             _fire_and_forget(
@@ -514,7 +581,7 @@ async def stream_message(request: ChatRequest, user_id: str = Depends(get_curren
         )
         yield f"data: {json.dumps({'done': True, 'conversation_id': conversation_id})}\n\n"
 
-    return StreamingResponse(event_generator(), media_type="text/event-stream")
+    return _ChatStream(event_generator(), reservation)
 
 
 @router.get("/events/stream")
