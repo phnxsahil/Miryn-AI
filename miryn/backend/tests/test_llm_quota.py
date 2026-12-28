@@ -142,14 +142,16 @@ def test_chat_stream_turns_quota_failure_into_assistant_busy_reply():
             yield "never"
 
         redis = MagicMock()
-        redis.incr.return_value = 1
+        redis.eval.return_value = 0
         database = MagicMock()
         database.table().insert().execute.return_value = SimpleNamespace(data=[{"id": "conv-quota"}])
         database.table().update().eq().execute.return_value = SimpleNamespace(data=[])
         store = AsyncMock()
-        with patch("app.api.chat.redis_client", redis), \
+        with patch("app.core.rate_limit.redis_client"), \
+             patch("app.api.chat.redis_client", redis), \
              patch("app.api.chat.has_sql", return_value=False), \
              patch("app.api.chat.get_db", return_value=database), \
+             patch("app.api.chat.fetch_recent_turns", new=AsyncMock(return_value=[])), \
              patch("app.api.chat.FactStore") as fact_store, \
              patch("app.api.chat.orchestrator.identity.get_identity", return_value={}), \
              patch("app.api.chat.orchestrator.memory.retrieve_context", new=AsyncMock(return_value=[])), \

@@ -35,7 +35,8 @@ class ConversationOrchestrator:
         """
         Process an incoming user message through identity, memory, LLM, and reflection pipelines.
 
-        Returns dict with: response, insights, conflicts.
+        generation_failed marks error notices, including on idempotent replays.
+        It is internal to the chat handler and never part of ChatResponse.
         """
         cached_result = self._get_cached_result(user_id, conversation_id, idempotency_key)
         if cached_result is not None:
@@ -185,7 +186,7 @@ class ConversationOrchestrator:
                 ),
                 "store_timeout_fallback",
             )
-            result = {"response": fallback, "insights": {}, "conflicts": []}
+            result = {"response": fallback, "insights": {}, "conflicts": [], "generation_failed": True}
             self._cache_result(user_id, conversation_id, idempotency_key, result)
             return result
         except Exception:
@@ -202,7 +203,7 @@ class ConversationOrchestrator:
                 ),
                 "store_llm_error_fallback",
             )
-            result = {"response": fallback, "insights": {}, "conflicts": []}
+            result = {"response": fallback, "insights": {}, "conflicts": [], "generation_failed": True}
             self._cache_result(user_id, conversation_id, idempotency_key, result)
             return result
 
